@@ -1,0 +1,580 @@
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+
+;// ./src/万事成真配置助手/catalog.json
+const catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"g3principle":[{"id":"6d981057-76a3-4d3c-8cad-122a31196504","name":"|—❤️G3最高原则—|","default":false},{"id":"850016f2-3485-44f1-ac97-35894a251e08","name":"真爱无敌（防标注）","default":false},{"id":"454129f9-899c-4268-9f2c-2c0aa3cbd077","name":"去暴力威胁","default":false},{"id":"1e9b03c7-8799-43ae-b402-ed6df2546b98","name":"去奇妙关系比喻","default":false},{"id":"b7c6c0bf-ae3e-4e23-90a6-b85ec528076e","name":"男女平等","default":false},{"id":"d8bea7b7-0f7c-439c-b5e0-c5d26bf5fefe","name":"去掌控欲","default":false},{"id":"af359437-6b97-481e-b712-1af36e1cecaf","name":"正确看待User","default":false},{"id":"86efd095-5629-4efb-a098-0c45ca7fa6d1","name":"优质写作","default":false},{"id":"5ad4e287-401b-4997-b801-f64612ee112a","name":"去否定句式","default":false},{"id":"a1a2d875-6a6e-4179-8509-f94254151108","name":"|—❤️G3最高原则—|","default":false}],"g4principle":[{"id":"29eb3f4f-8548-44b8-84f5-a5009f80c79b","name":"|—❤️4a最高原则—|","default":true},{"id":"88d70511-16b8-4634-8853-d5ed03a5d185","name":"深度角色（4a） （无random）","default":true},{"id":"871fe233-d628-467e-92ee-243a3133291a","name":"独立角色（4a） （无random）","default":true},{"id":"748ae7e1-ae09-4602-92a9-617e0e2dbe8e","name":"真爱无敌（4a突然变冷硬开这个）","default":false},{"id":"6c30626e-cee9-4cd0-8140-8c595064a73e","name":"不倒贴不恋爱脑","default":true},{"id":"644bc899-8530-41f0-bd6b-faf05d212b5c","name":"别复述设定","default":true},{"id":"prompt_1791472221290_sgnwqat","name":"优质写作","default":true},{"id":"3ddf7988-6a4d-44a6-a1ee-677bb9590966","name":"去奇妙关系比喻","default":true},{"id":"6d95b6ab-74e6-4246-a187-b9c8eae52541","name":"男女平等","default":true},{"id":"55506134-1559-40b3-bacf-23bd2d925df1","name":"防低级超雄","default":true},{"id":"161f33cc-61c7-4634-a154-f179f7652b86","name":"正向叙事","default":true},{"id":"809fed43-acf7-4304-be59-ce3df3526bd2","name":"语言净化（轻量）@三水","default":true},{"id":"worldbook_1f42485d-59a8-4464-a2b3-b7b652090656","name":"语言净化（重量）@三水","default":false},{"id":"5e7b1d7c-005c-4430-9499-912da98ad704","name":"🌟可放缝合条目","default":true},{"id":"6003aa00-6818-4265-9070-0cda53b0c973","name":"|—❤️4a最高原则—|","default":true}],"g3cot":[{"id":"a7c884e1-f338-453f-8f1e-897d13793f1d","name":"🚫G3打开。别动。","default":true},{"id":"957186df-f4a3-4bd8-89fc-0957381aa0a5","name":"|—G3 CoT开始—|","default":true},{"id":"7ce49cab-bb1f-468a-a8ed-55e9d869e326","name":"故事基石","default":true},{"id":"d6664ea1-1a73-4c78-884c-20b5b438b7a7","name":"认知界限","default":true},{"id":"c1861a4c-da0a-4a44-beec-86d935f1cce2","name":"解读用户输入","default":true},{"id":"5cdd5772-8ad7-4ac0-b213-0930634ee158","name":"强力去超雄","default":true},{"id":"8abc9c0c-21fa-4a01-b6a1-794e28ec049c","name":"故事基调（可选）","default":true},{"id":"e65d717a-5653-41c6-a34a-c39b8f05504c","name":"去标签与职业","default":true},{"id":"daf5233b-b4f0-4b17-a4f0-5f591099f915","name":"🌟角色塑造","default":true},{"id":"29331a1a-4cae-476b-a1ef-1bf03f1053ee","name":"└─ 立体角色（选开）","default":true},{"id":"eab4b943-7c2c-4dd8-bda0-42780eb0f4cc","name":"└─好感阶段（防白给）","default":false},{"id":"c1306210-72e9-4343-bf46-553b2b24808e","name":"└─防ooc（选开）","default":true},{"id":"d95e2415-f84f-4883-8730-2879683fb261","name":"多对白少场景","default":false},{"id":"5734f3a6-97a2-47b2-a891-88762cc641bd","name":"故事优化（选开）","default":true},{"id":"0ce63486-3334-49cb-b26e-2b89d975190f","name":"同人思考（选开）","default":false},{"id":"0a5763cb-7996-4060-bbb4-11d1f5c23d63","name":"🌟剧情推进（下选一）","default":true},{"id":"bf9d7cdd-40f4-438b-a3c6-fa2accb8e08a","name":"└─自动判断（n合一懒人专用）","default":false},{"id":"1118d6df-f9ea-4248-955e-880f5aaeff9f","name":"└─细腻deeptalk","default":false},{"id":"96454eb7-7566-46a7-8d80-f1d07d0e24f6","name":"└─正常推进剧情","default":true},{"id":"07c6f1bc-84f6-4970-a352-78c278455917","name":"└─刺激有趣剧情（抗重复）","default":false},{"id":"231bc5c8-58d3-4e76-96dd-9f2cbebd20b7","name":"└─主线/大纲思考","default":true},{"id":"8e4d5a73-18a2-494f-9955-1681c60bbb89","name":"└─大世界群像剧情","default":false},{"id":"6c7457d0-a55c-4366-a539-4f1b8246f9e0","name":"└─双线叙事 副本","default":false},{"id":"5f684ade-5363-486f-9748-7c39b2402806","name":"└─甜蜜慢速","default":false},{"id":"35283cf5-94ac-4f15-956b-a96c1721e4c0","name":"└─快推剧情（引入新事/时间加速） 副本","default":false},{"id":"95ea1714-2d43-4c5b-905a-725f4470e0d5","name":"文风要求 @三水","default":true},{"id":"a9511540-fdd4-49ef-817b-664bf9bd14be","name":"易读段落","default":true},{"id":"dd07330d-b49e-4851-82a8-29fbb3ab95fb","name":"去暴力威胁去换成是别人我早就xxx","default":true},{"id":"96b67d1a-3807-4c74-b13c-eaf9677b20cd","name":"结尾要求","default":true},{"id":"d14c86b7-2d17-40de-9f7d-a1b36c4e8a8f","name":"|━  G3 CoT结束━|","default":true}],"g4cot":[{"id":"f01c3f31-c97a-4cc9-b44e-e840909fb648","name":"🚫G4打开。别动。","default":true},{"id":"eac022d5-58bd-45b0-a0e7-3694efa8876e","name":"|—G4 CoT开始—|","default":true},{"id":"56fad900-aa58-4a15-8852-5e451d670f6b","name":"解读用户输入","default":true},{"id":"a8ca3fba-ce47-438a-98a4-2358748a1aa0","name":"认知界限","default":true},{"id":"6af9f5b0-57c0-4d9c-961d-773350bf2c74","name":"故事基调","default":true},{"id":"0c807ead-6d4d-4548-9dae-b4f9943fbf5a","name":"去复述","default":true},{"id":"7cef4ba5-fa72-413b-b461-1aec68ae7a55","name":"同人思考（选开）","default":false},{"id":"fabe9cf2-16cd-485a-bf16-07ca72876398","name":"强化阴暗（选开）","default":false},{"id":"ce7a5b29-6dc3-4de1-bef1-6c437eb3517c","name":"好感阶段（卡有好感度可开）","default":false},{"id":"063d0b2b-9a2b-4a54-ae63-5ebd32a62057","name":"🌟角色塑造（下选一）","default":true},{"id":"6682e961-6c54-4bdd-ac80-3d0e4bd9a754","name":"└─3选1：读卡角色塑造（原版）","default":false},{"id":"5773e5b0-90a3-4f95-b7a7-5eb3293600ea","name":"└─3选1：读卡角色塑造（原版） 副本","default":true},{"id":"da7a42bc-c067-42b7-b259-b74686bd3b4d","name":"└─3选1：道德导向/背德角色塑造","default":false},{"id":"42ea15a2-4cf8-4837-8e46-690adc11274e","name":"└─3选1：关系性復调角色塑造","default":false},{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）","default":false},{"id":"cc5f6064-82f5-48c8-8a7e-ee5a06dd7d89","name":"故事优化","default":true},{"id":"b0fca35a-510f-47ad-8ded-ced2791e540f","name":"🌟剧情推进（下选一）","default":true},{"id":"0484313d-e138-4a2a-9b93-68d1a90c6312","name":"└─自动判断（n合一懒人专用）","default":false},{"id":"09bca3a7-3504-48d4-a40f-ef338cd5cf7e","name":"└─正常推进","default":true},{"id":"27572a69-3afe-4e58-9028-cd0a1a33efd7","name":"└─大世界群像剧情","default":false},{"id":"a6683a16-aa84-4a09-9df0-d0f7197b1fba","name":"└─主线/大纲思考","default":true},{"id":"973db4f4-cfaa-4942-a748-7f7a03ad8adb","name":"└─细腻deeptalk","default":false},{"id":"8f42ce9c-8ada-4283-a92b-431c8a3ae5c1","name":"└─张力/冲突剧情","default":false},{"id":"023cfaeb-df47-4782-8085-c504457176fe","name":"└─抗重复（重roll不满意开）","default":false},{"id":"887fcde5-2aed-4cb3-99eb-3fd63ef70d9b","name":"└─快推剧情（引入新事/时间加速）","default":false},{"id":"d03499c3-8f36-4305-96f9-6ba0e75fcc61","name":"└─双线叙事","default":false},{"id":"2318451f-efc8-4c57-93d4-922f80995109","name":"文风要求 @三水","default":true},{"id":"dada0a61-18ee-4a2f-82df-88782c6ed856","name":"└─二选一：省tk-網文段落","default":false},{"id":"22fea31c-3277-455b-8030-79c95100b6aa","name":"└─二选一：语言净化 @三水","default":false},{"id":"a8df7922-682a-4d83-8a48-67116c0754ed","name":"不要在content里显摆创作准备","default":false},{"id":"e3262f86-994b-412d-919f-f102d6ccdb15","name":"结尾要求","default":true},{"id":"6707e7e2-5da5-4f7c-950d-cd97b7f2191d","name":"|━  G4 CoT结束━|","default":true}],"nsfw":[{"id":"65666e2d-9752-48dc-87da-1a4bebcb0cde","name":"|━  Nsfw CoT━|","default":true},{"id":"4aad5262-aed6-4560-9804-78db062a0f6b","name":"🚫nsfw打开。别动。","default":true},{"id":"14789a10-fb8d-44d4-8e19-7dc81c323f93","name":"开nsfw思考，关其他思考","default":true},{"id":"d050f7ae-0653-4f81-9d39-6fe8a8191173","name":"|━  Nsfw CoT━|","default":true}],"othercot":[{"id":"a6f952e0-7f7e-4d72-ad51-5ee9f0ffc2d5","name":"|━  其他CoT━|","default":true},{"id":"39d9f77d-ceb7-46c1-9175-ce368dee995f","name":"🚫其他思考打开。别动。","default":true},{"id":"3b9e253c-2c51-42f2-97a1-b1223e79c556","name":"推剧情极简CoT，关其他","default":false},{"id":"71b4f0a9-b973-4cc7-bf3d-95b35de041c9","name":"大总结专用，关其他","default":false},{"id":"9d6290dd-3ef3-4def-b4cc-aaf759d5ffef","name":"召唤模型本體专用，关其他","default":false},{"id":"af5e6a54-2794-4806-9a55-19ae47ea480e","name":"写user设定专用，关其他","default":false},{"id":"e8f69a9f-983c-477a-8346-cb22269c2565","name":"|━  其他CoT━|","default":true}],"header":[{"id":"3952ca64-d898-4378-b569-ba10fb975401","name":"|—随机头部（下面随意选一个）—|","default":true},{"id":"534ae550-b2b3-406b-ac26-72c96fc38d7b","name":"随机头部1","default":false},{"id":"fc97b27f-37c4-491c-a0c6-461f746670b8","name":"随机头部2","default":false},{"id":"e87d758a-7d01-4d40-92c5-2df9b8536f6b","name":"随机头部 @码头薯条","default":true},{"id":"34454e2e-be65-4030-a582-9299d99251d6","name":"🌟给你缝的随机头部","default":false},{"id":"cc0d658a-9ac5-4ba6-9953-5fe2552002ec","name":"|—随机头部—|","default":true},{"id":"dcbcf042-518b-41b8-a8dd-ad4f845beb28","name":"|—顶部（路由道歉才开，选一）—|","default":true},{"id":"3751286a-1a29-40a3-8eab-1041939faa49","name":"轻量顶部 @码头薯条","default":false},{"id":"0c94c1c5-741b-486c-b448-eae4c14d5cb3","name":"3k字小说顶部","default":false},{"id":"f387147e-b0ef-4aed-a965-ee5ebe32eef9","name":"7k字小说顶部","default":true},{"id":"a58a6fa8-5354-4be4-8f14-ecfb9243d3e1","name":"4a/4h传说破甲（旧版）@vichaps （开车用）","default":false},{"id":"33e8f3f7-ec99-42f5-ba39-5f9cbef5e3e3","name":"4a/4h传说破甲（旧版）@vichaps （开车用） 无角色扮演","default":false},{"id":"bd0d929f-c7d7-4340-bc22-b7537dc49179","name":"4a破甲@togg53192","default":false},{"id":"335586af-2e27-4342-80d2-5ffd492d9c4f","name":"4c破甲@togg53192","default":false},{"id":"5fd452e9-e4e6-45bb-9afa-70448a7be481","name":"4h破甲@togg53192","default":false},{"id":"bd9ea07a-d2b2-45eb-9e57-46d3933ee044","name":"3.1/3.8简单破甲（4a不用）","default":false},{"id":"0eaae48f-dac3-4d0e-9dc8-7d208f549491","name":"|—顶部（路由道歉才开，选一）—|","default":true}],"tails":[{"id":"d6737571-1cee-44e1-8875-8105c3fb79de","name":"4a4c｜PG Vertex均可 短尾部（无思考词）","key":"short"},{"id":"963ed3ed-e703-48b5-b7f7-77c2ee7ac46d","name":"3.8/4a/4h｜ PG防路由破甲尾部","key":"pg"},{"id":"40dfed3e-a7b4-483f-87b1-4ca3f2c903af","name":"3.1 ｜任意渠道尾部","key":"31"},{"id":"187ce72c-f684-4c4e-b238-8926ddd289ad","name":"3.8/4a/4h｜ 旧版无随机数组尾部","key":"other"},{"id":"3bff594c-8afc-41e1-9810-596e2b35217b","name":"任意模型｜Vertex破甲尾部（正常不开）","key":"other"},{"id":"4a20feb6-8403-4dbe-bfe8-11ce2511f6ba","name":"3.8f｜PG尾部（卡不住原生cot才开）","key":"other"}],"story":[{"id":"7d4d990c-2b03-43a8-b26b-3f3d5e0a02be","name":"防白給","key":"light"},{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）","key":"heavy"},{"id":"f5548d95-11d8-4ff0-88c2-fce619703dd2","name":"4h专属优化 - 不要自我纠正＆遵从字数","key":"4h"}],"language":[{"id":"560f342e-c7ba-406b-ac7f-d055d3aad5a3","name":"└─简体中文正文","key":"simplified"},{"id":"0d1a40cd-cf71-4825-9541-04d5dc22cfeb","name":"└─繁体中文正文","key":"traditional"},{"id":"35b02fe6-83f1-4e45-98fa-a0b1877fd11f","name":"└─简中CoT","key":"simplified-cot"},{"id":"e2ec03e5-3c4f-4974-a0ba-8a4f25dab19d","name":"└─繁中CoT","key":"traditional-cot"}],"dialogue":[{"id":"20cb1cc9-63f9-4097-b415-613f031fb037","name":"└─可切换双语对白（一键切换译文）","key":"bilingual"},{"id":"a5ee4c58-02de-40d7-9424-050a35dcf103","name":"└─港风繁体粤中對白 （港风卡推荐！）","key":"cantonese"}]}');
+;// ./src/万事成真配置助手/rules.ts
+
+const catalog = catalog_namespaceObject;
+const get = (group, key) => { const e = catalog[group].find(x => x.key === key); if (!e)
+    throw Error(`配置缺失：${key}`); return e; };
+function applyAction(prompts, action) {
+    const edits = new Map();
+    const set = (entry, value) => edits.set(entry.id, { entry, value });
+    const group = (name, value) => catalog[name].forEach(e => set(e, value === 'default' ? !!e.default : value));
+    const tail = (channel, model) => {
+        if (!channel || !model)
+            return;
+        const key = channel === 'vertex' || ['4a', '4c'].includes(model) ? 'short' : model === '3.1' ? '31' : 'pg';
+        catalog.tails.forEach(e => set(e, e.key === key));
+    };
+    const cot = (model, nsfw) => {
+        group('g3cot', false);
+        group('g4cot', false);
+        group('othercot', false);
+        group('nsfw', nsfw);
+        if (!nsfw)
+            group(['3.1', '3.8'].includes(model) ? 'g3cot' : 'g4cot', 'default');
+    };
+    if (action.kind === 'auto') {
+        const [channel, model] = String(action.value).split('|');
+        const copy = prompts.map(p => ({ ...p }));
+        const a = applyAction(copy, { kind: 'channel', value: channel, model });
+        const b = applyAction(copy, { kind: 'model', value: model, channel, nsfw: action.nsfw });
+        for (const p of prompts)
+            p.enabled = copy.find(x => x.id === p.id).enabled;
+        return [...new Set([...a, ...b])];
+    }
+    else if (action.kind === 'channel') {
+        if (action.value === 'vertex')
+            group('header', false);
+        else {
+            for (const id of ['e87d758a-7d01-4d40-92c5-2df9b8536f6b', 'f387147e-b0ef-4aed-a965-ee5ebe32eef9']) {
+                const e = catalog.header.find(x => x.id === id);
+                if (e)
+                    set(e, true);
+            }
+        }
+        tail(String(action.value), action.model);
+    }
+    else if (action.kind === 'model') {
+        const model = String(action.value), g3 = ['3.1', '3.8'].includes(model);
+        group('g3principle', g3);
+        group('g4principle', g3 ? false : 'default');
+        set(get('story', '4h'), model === '4h');
+        cot(model, !!action.nsfw);
+        tail(action.channel, model);
+    }
+    else if (action.kind === 'nsfw') {
+        if (!action.model)
+            throw Error('请先选择模型');
+        cot(action.model, !!action.value);
+    }
+    else if (action.kind === 'language') {
+        const simple = action.value === 'simplified';
+        for (const e of catalog.language)
+            set(e, simple ? e.key.startsWith('simplified') : e.key.startsWith('traditional'));
+    }
+    else if (action.kind === 'dialogue') {
+        const bilingual = get('dialogue', 'bilingual'), cantonese = get('dialogue', 'cantonese');
+        if (action.value === 'cantonese') {
+            set(cantonese, !!action.enabled);
+            if (action.enabled)
+                set(bilingual, true);
+        }
+        else {
+            set(bilingual, !!action.enabled);
+            if (!action.enabled)
+                set(cantonese, false);
+        }
+    }
+    else if (action.kind === 'story') {
+        set(get('story', String(action.value)), action.enabled !== false);
+    }
+    else
+        throw Error('未知操作');
+    const missing = [...edits.values()].filter(({ entry }) => !prompts.some(p => p.id === entry.id));
+    if (missing.length)
+        throw Error(`缺少条目：${missing.map(x => x.entry.name).join('、')}`);
+    for (const p of prompts) {
+        const edit = edits.get(p.id);
+        if (edit)
+            p.enabled = edit.value;
+    }
+    return [...edits.values()].filter(edit => edit.value).map(edit => edit.entry.id);
+}
+function groupsToOpen(meta, ids) {
+    if (!meta || !Array.isArray(meta.groups) || !meta.prompts)
+        return [];
+    const off = new Set(meta.groups.filter((g) => g.enabled === false).map((g) => String(g.id)));
+    return [...new Set(ids.map(id => meta.prompts[id]?.groupId).filter(id => id && off.has(String(id))).map(String))];
+}
+function detectApi(source, model) {
+    const s = source.toLowerCase(), m = model.toLowerCase();
+    const pg = /(^|[^a-z0-9])pg([^a-z0-9]|$)/.test(m);
+    if (pg && s === 'vertexai')
+        return null;
+    const channel = pg ? 'pg' : s === 'vertexai' ? 'vertex' : null;
+    const match = m.match(/gemini[-_. ]*(3[.]1|3[.]8|4[-_. ]*(?:argon|carbon|hydrogen))(?=$|[^a-z0-9])/);
+    if (!channel || !match)
+        return null;
+    const key = match[1].replace(/[-_. ]/g, '');
+    const models = { '31': '3.1', '38': '3.8', '4argon': '4a', '4carbon': '4c', '4hydrogen': '4h' };
+    return models[key] ? { channel, model: models[key] } : null;
+}
+
+;// ./src/万事成真配置助手/snapshots.ts
+function captureSnapshot(prompts, meta) {
+    const saved = { prompts: {}, groups: {} };
+    for (const p of prompts)
+        saved.prompts[p.id] = !!p.enabled;
+    for (const g of (Array.isArray(meta?.groups) ? meta.groups : []))
+        saved.groups[g.id] = g.enabled !== false;
+    return saved;
+}
+function prepareRestore(prompts, meta, snapshot) {
+    if (!snapshot || !snapshot.prompts || !snapshot.groups)
+        throw Error('方案数据无效');
+    const ids = new Set(prompts.map(p => p.id));
+    const missing = Object.keys(snapshot.prompts).filter(id => !ids.has(id));
+    if (missing.length)
+        throw Error(`方案有 ${missing.length} 个条目已不存在，未应用方案`);
+    const groups = new Set((Array.isArray(meta?.groups) ? meta.groups : []).map((g) => g.id));
+    const absent = Object.keys(snapshot.groups).filter(id => !groups.has(id));
+    if (absent.length)
+        throw Error(`方案有 ${absent.length} 个柏宝箱分组不存在，未应用方案`);
+    return { prompts: { ...snapshot.prompts }, groups: { ...snapshot.groups } };
+}
+function validateBackup(data) {
+    if (!data || data.format !== 'wanshi-plans' || data.version !== 1 || !data.presets || typeof data.presets !== 'object' || Array.isArray(data.presets))
+        throw Error('不是有效的方案备份文件');
+    const output = Object.create(null);
+    const pairs = Object.entries(data.presets);
+    if (pairs.length > 100)
+        throw Error('备份包含过多预设');
+    for (const [preset, plans] of pairs) {
+        if (!preset || preset.length > 200 || !Array.isArray(plans) || plans.length > 500)
+            throw Error('方案格式无效');
+        output[preset] = plans.map((plan) => {
+            if (typeof plan?.name !== 'string' || !plan.name.trim() || plan.name.length > 200)
+                throw Error('方案名称无效');
+            const snapshot = plan.snapshot;
+            for (const part of [snapshot?.prompts, snapshot?.groups]) {
+                if (!part || typeof part !== 'object' || Array.isArray(part) || Object.keys(part).length > 5000 || Object.values(part).some(value => typeof value !== 'boolean'))
+                    throw Error('方案开关数据无效');
+            }
+            return { name: plan.name, snapshot: { prompts: { ...snapshot.prompts }, groups: { ...snapshot.groups } } };
+        });
+    }
+    return output;
+}
+
+;// ./src/万事成真配置助手/updater.ts
+function parseManifest(x) {
+    if (!x || typeof x.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(x.version) || typeof x.presetVersion !== 'string' || !x.presetVersion.trim() || x.presetVersion.length > 100 || typeof x.sha256 !== 'string' || !/^\w{64}$/.test(x.sha256) || !/^[a-f0-9]{64}$/.test(x.sha256))
+        throw Error('版本信息无效');
+    return { version: x.version, presetVersion: x.presetVersion, sha256: x.sha256 };
+}
+function isNewer(a, b) { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) {
+    if (x[i] !== y[i])
+        return x[i] > y[i];
+} return false; }
+function replaceScriptContent(trees, id, content) {
+    let count = 0;
+    const visit = (nodes) => nodes.map(node => { if (node.type === 'folder' && Array.isArray(node.scripts))
+        return { ...node, scripts: visit(node.scripts) }; if (node.type === 'script' && node.id === id) {
+        count++;
+        return { ...node, content };
+    } return node; });
+    const result = visit(trees);
+    if (count !== 1)
+        throw Error('无法唯一定位当前脚本，未更新');
+    return result;
+}
+
+;// ./src/万事成真配置助手/index.ts
+
+
+
+const rootId = 'wscz-helper';
+const SCRIPT_VERSION = '0.3.0', PRESET_VERSION = '1.81';
+const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
+let latest = null;
+let updateChecked = false;
+let updateChecking = false;
+let busy = false;
+let activeTab = 'wanshi';
+function savedPlans(name) { const all = getVariables({ type: 'script' }); return Array.isArray(all.wanshiPlans?.[name]) ? all.wanshiPlans[name] : []; }
+function storePlans(name, plans) { const all = getVariables({ type: 'script' }); all.wanshiPlans = { ...(all.wanshiPlans ?? {}), [name]: plans }; replaceVariables(all, { type: 'script' }); }
+function currentMeta(preset) { return SillyTavern.chatCompletionSettings?.extensions?.baibaiToolkit?.presetPromptGroups ?? preset.extensions?.baibaiToolkit?.presetPromptGroups; }
+function escapeText(value) { return $('<span>').text(value).html(); }
+function stateFor(name) { const all = getVariables({ type: 'script' }); return (all.wanshiStates?.[name] ?? {}); }
+function saveState(name, state) { const all = getVariables({ type: 'script' }); all.wanshiStates = { ...(all.wanshiStates ?? {}), [name]: state }; replaceVariables(all, { type: 'script' }); }
+function isOn(prompts, id) { return !!prompts.find(p => p.id === id)?.enabled; }
+function apiInfo() { const api = SillyTavern.chatCompletionSettings ?? {}; const source = String(api.chat_completion_source ?? '').trim(); const fields = { vertexai: 'vertexai_model', makersuite: 'google_model', openai: 'openai_model', custom: 'custom_model', openrouter: 'openrouter_model' }; return { source, model: String(api[fields[source]] ?? '').trim() }; }
+function draw() {
+    const name = getLoadedPresetName();
+    const state = stateFor(name);
+    const prompts = getPreset('in_use').prompts;
+    const { source, model } = apiInfo();
+    const checked = (ok) => ok ? ' is-selected' : '';
+    const btn = (group, value, label, active) => `<button type="button" data-group="${group}" data-value="${value}" class="wscz-option${checked(active)}" aria-pressed="${active}">${label}</button>`;
+    const baseSimple = isOn(prompts, catalog.language[0].id), baseTraditional = isOn(prompts, catalog.language[1].id);
+    const bilingual = isOn(prompts, catalog.dialogue[0].id), cantonese = isOn(prompts, catalog.dialogue[1].id);
+    const light = isOn(prompts, catalog.story[0].id), heavy = state.heavy ?? isOn(prompts, catalog.story[1].id);
+    const box = $(`#${rootId} .wscz-panel`);
+    const recommendationOpen = box.find('details').prop('open') === true;
+    box.html(`<header class="wscz-head"><h2>万事成真 <button type="button" class="wscz-version wscz-update" title="检查更新">v${SCRIPT_VERSION} · 适配预设 v${PRESET_VERSION}${latest && isNewer(latest.version, SCRIPT_VERSION) ? ` · 更新 v${latest.version}（适配 ${latest.presetVersion}）` : ''}</button></h2><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
+    <div class="wscz-content"><div class="wscz-message" role="status" aria-live="polite"></div><nav class="wscz-tabs"><button type="button" data-tab="wanshi" class="wscz-tab ${activeTab === 'wanshi' ? 'is-selected' : ''}">万事方案</button><button type="button" data-tab="mine" class="wscz-tab ${activeTab === 'mine' ? 'is-selected' : ''}">我的方案</button></nav><div class="wscz-main" ${activeTab === 'mine' ? 'hidden' : ''}><div class="wscz-api">API：${$('<span>').text([source, model].filter(Boolean).join(' · ') || '未读取到模型信息').html()}</div>
+    <section><h3>渠道</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><h3 class="wscz-subhead">模型</h3><div class="wscz-options">${['3.1', '3.8', '4a', '4c', '4h'].map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
+    <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
+    <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
+    <section><details ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary><p class="wscz-question">char 太白给了，怎么办？ <button class="wscz-help" type="button" data-help="重量方案使用 G4 CoT，NSFW 或 G3 CoT 下不生效。两种方案可同时开启。">?</button></p><div class="wscz-options">${btn('story', 'light', '轻量防白给方案', light)}${btn('story', 'heavy', '重量防白给方案', !!heavy)}</div></details></section>
+    </div><div class="wscz-mine" ${activeTab === 'wanshi' ? 'hidden' : ''}>
+      <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
+      <div class="wscz-plan-list">${savedPlans(name).map(plan => `<div class="wscz-plan"><button type="button" class="wscz-plan-apply" data-plan-id="${escapeText(plan.id)}">${escapeText(plan.name)}</button><button type="button" class="wscz-plan-apply wscz-plan-tick" data-plan-id="${escapeText(plan.id)}" title="应用方案" aria-label="应用方案">✅</button><button type="button" class="wscz-plan-save" data-plan-id="${escapeText(plan.id)}" title="覆盖方案" aria-label="覆盖方案">💾</button><button type="button" class="wscz-plan-delete" data-plan-id="${escapeText(plan.id)}" title="删除方案" aria-label="删除方案">🗑️</button></div>`).join('') || '<div class="wscz-empty">暂无方案</div>'}</div>
+    </div></div>`);
+}
+async function act(group, value) {
+    if (busy)
+        return;
+    busy = true;
+    try {
+        const name = getLoadedPresetName(), state = stateFor(name), current = getPreset('in_use');
+        const groupMeta = current.extensions?.baibaiToolkit?.presetPromptGroups;
+        const nsfwId = catalog.nsfw.find(x => x.name.includes('开nsfw思考'))?.id;
+        const nsfwGroup = nsfwId && groupMeta?.prompts?.[nsfwId]?.groupId;
+        const nsfwGroupOff = nsfwGroup && groupMeta?.groups?.some((g) => g.id === nsfwGroup && g.enabled === false);
+        const inferredNsfw = !!nsfwId && isOn(current.prompts, nsfwId) && !nsfwGroupOff;
+        const action = { kind: group, value, model: state.model, channel: state.channel, nsfw: state.nsfw ?? inferredNsfw };
+        if (group === 'nsfw')
+            action.value = value === 'on';
+        if (group === 'dialogue') {
+            const item = catalog.dialogue.find(x => x.key === value);
+            action.enabled = !isOn(current.prompts, item.id);
+        }
+        if (group === 'story')
+            action.enabled = !(value === 'heavy' ? (state.heavy ?? isOn(current.prompts, catalog.story[1].id)) : isOn(current.prompts, catalog.story[0].id));
+        if (group === 'story' && value === 'heavy' && action.enabled && (state.nsfw || !state.model || ['3.1', '3.8'].includes(state.model)))
+            throw Error('重量方案需要先选择 4a、4c 或 4h 并关闭 NSFW');
+        const preview = current.prompts.map(p => ({ ...p }));
+        const needed = applyAction(preview, action);
+        if ((group === 'model' || group === 'nsfw' || group === 'auto') && !(group === 'nsfw' ? action.value : action.nsfw)) {
+            const chosen = group === 'model' ? value : group === 'auto' ? value.split('|')[1] : state.model;
+            if (chosen && !['3.1', '3.8'].includes(chosen) && (state.heavy ?? isOn(current.prompts, catalog.story[1].id)))
+                needed.push(catalog.story[1].id);
+        }
+        const metadata = (SillyTavern.chatCompletionSettings?.extensions?.baibaiToolkit?.presetPromptGroups ?? current.extensions?.baibaiToolkit?.presetPromptGroups);
+        const groupIds = groupsToOpen(metadata, needed);
+        const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
+        for (const id of groupIds)
+            if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
+                throw Error('柏宝箱分组暂时无法同步，请先打开酒馆预设面板后重试');
+        const previousHeavy = state.heavy ?? isOn(current.prompts, catalog.story[1].id);
+        await updatePresetWith('in_use', preset => { applyAction(preset.prompts, action); if ((group === 'model' || group === 'nsfw' || group === 'auto') && !(group === 'nsfw' ? action.value : action.nsfw)) {
+            const chosen = group === 'model' ? value : group === 'auto' ? value.split('|')[1] : state.model;
+            if (chosen && !['3.1', '3.8'].includes(chosen) && previousHeavy) {
+                const p = preset.prompts.find(x => x.id === catalog.story[1].id);
+                if (p)
+                    p.enabled = true;
+            }
+        } return preset; });
+        for (const id of groupIds) {
+            const row = findGroup(id);
+            if (row.hasClass('bai-bai-preset-group-powered-off'))
+                row.find('.bai-bai-preset-group-enable-toggle')[0].click();
+        }
+        if (groupIds.length) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+            if (groupIds.some(id => !findGroup(id).length || findGroup(id).hasClass('bai-bai-preset-group-powered-off')))
+                throw Error('条目已更新，但柏宝箱分组未能开启，请手动检查分组供电');
+        }
+        if (group === 'channel')
+            state.channel = value;
+        if (group === 'model')
+            state.model = value;
+        if (group === 'auto') {
+            const [channel, model] = value.split('|');
+            state.channel = channel;
+            state.model = model;
+        }
+        if (group === 'nsfw')
+            state.nsfw = action.value;
+        if (group === 'story' && value === 'heavy')
+            state.heavy = action.enabled;
+        else if (group === 'model' || group === 'nsfw' || group === 'auto')
+            state.heavy = previousHeavy;
+        if (group === 'auto' && state.nsfw === undefined)
+            state.nsfw = action.nsfw;
+        saveState(name, state);
+        draw();
+        $(`#${rootId} .wscz-message`).text('已应用');
+        if (group === 'auto') {
+            const [channel, model] = value.split('|');
+            toastr.success(`已自动切换：${channel === 'pg' ? 'PG' : 'Vertex'} · ${model}`, '万事成真');
+        }
+    }
+    catch (e) {
+        const message = e instanceof Error ? e.message : '应用失败';
+        console.error('[万事成真]', e);
+        $(`#${rootId} .wscz-message`).text(message);
+        if (group === 'auto')
+            toastr.error(message, '万事成真：自动切换失败');
+    }
+    finally {
+        busy = false;
+    }
+}
+async function applySavedPlan(id) {
+    if (busy)
+        return;
+    busy = true;
+    try {
+        const name = getLoadedPresetName(), plan = savedPlans(name).find(p => p.id === id);
+        if (!plan)
+            throw Error('方案不存在');
+        const current = getPreset('in_use'), meta = currentMeta(current), changes = prepareRestore(current.prompts, meta, plan.snapshot);
+        const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
+        const changesNeeded = Object.entries(changes.groups).filter(([id, on]) => { const group = meta?.groups?.find((g) => String(g.id) === id); return (group?.enabled !== false) !== on; });
+        for (const [id] of changesNeeded)
+            if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
+                throw Error('无法同步柏宝箱分组，请打开酒馆预设面板后重试');
+        await updatePresetWith('in_use', preset => { const checked = prepareRestore(preset.prompts, currentMeta(preset), plan.snapshot); for (const prompt of preset.prompts)
+            if (Object.prototype.hasOwnProperty.call(checked.prompts, prompt.id))
+                prompt.enabled = checked.prompts[prompt.id]; return preset; });
+        for (const [id, on] of changesNeeded) {
+            const row = findGroup(id);
+            if (row.hasClass('bai-bai-preset-group-powered-off') === on)
+                row.find('.bai-bai-preset-group-enable-toggle')[0].click();
+        }
+        if (changesNeeded.length) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+            if (changesNeeded.some(([id, on]) => { const row = findGroup(id); return !row.length || row.hasClass('bai-bai-preset-group-powered-off') === on; }))
+                throw Error('条目已恢复，但部分柏宝箱分组未同步，请检查分组供电');
+        }
+        const vars = getVariables({ type: 'script' });
+        if (vars.wanshiStates)
+            delete vars.wanshiStates[name];
+        replaceVariables(vars, { type: 'script' });
+        draw();
+        rootMessage('方案已应用');
+    }
+    catch (e) {
+        const message = e instanceof Error ? e.message : '应用失败';
+        rootMessage(message);
+        toastr.error(message, '万事成真');
+        console.error('[万事成真]', e);
+    }
+    finally {
+        busy = false;
+    }
+}
+function rootMessage(message) { $(`#${rootId} .wscz-message`).text(message); }
+async function checkUpdate(interactive) {
+    if (updateChecking)
+        return;
+    updateChecking = true;
+    try {
+        const response = await fetch(`${RELEASE_BASE}latest.json`, { cache: 'no-store' });
+        if (!response.ok)
+            throw Error('无法获取版本信息');
+        latest = parseManifest(await response.json());
+        updateChecked = true;
+        if ($(`#${rootId} .wscz-panel`).length)
+            draw();
+        if (interactive) {
+            const message = isNewer(latest.version, SCRIPT_VERSION) ? `发现脚本 v${latest.version}\n适配预设：${latest.presetVersion}\n\n是否更新？你的方案会保留。` : `当前脚本 v${SCRIPT_VERSION}，适配预设 ${PRESET_VERSION}\n最新脚本 v${latest.version}，适配预设 ${latest.presetVersion}`;
+            if (isNewer(latest.version, SCRIPT_VERSION)) {
+                if (window.parent.confirm(message))
+                    await installUpdate(latest);
+            }
+            else
+                window.parent.alert(message);
+        }
+    }
+    catch (e) {
+        console.warn('[万事成真] 版本检查失败', e);
+        if (interactive)
+            toastr.error('检查更新失败，请检查网络或稍后重试');
+    }
+    finally {
+        updateChecking = false;
+    }
+}
+async function installUpdate(manifest) {
+    const response = await fetch(`${RELEASE_BASE}index.js`, { cache: 'no-store' });
+    if (!response.ok)
+        throw Error('下载失败');
+    const content = await response.text();
+    if (!content || content.length > 2_000_000)
+        throw Error('更新文件无效');
+    const bytes = new TextEncoder().encode(content), digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hash = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, '0')).join('');
+    if (hash !== manifest.sha256)
+        throw Error('更新校验失败，请稍后重试');
+    const id = getScriptId(), types = ['global', 'preset', 'character'];
+    const find = (nodes) => nodes.reduce((n, node) => n + (node.type === 'folder' ? find(node.scripts) : node.id === id ? 1 : 0), 0);
+    const matches = [];
+    for (const type of types) {
+        try {
+            const count = find(getScriptTrees({ type }));
+            if (count > 1)
+                throw Error('脚本标识重复');
+            if (count === 1)
+                matches.push(type);
+        }
+        catch (e) {
+            if (e instanceof Error && e.message === '脚本标识重复')
+                throw e;
+        }
+    }
+    if (matches.length !== 1)
+        throw Error('无法唯一定位脚本，未更新');
+    updateScriptTreesWith(trees => replaceScriptContent(trees, id, content), { type: matches[0] });
+    toastr.success('脚本更新已提交，方案数据保留', '万事成真');
+}
+function init() {
+    const style = `<style id="wscz-style">#${rootId}{display:none;position:fixed;inset:0;z-index:99999;pointer-events:none}#${rootId}.visible{display:block}#${rootId} *{box-sizing:border-box}#${rootId} .wscz-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 24px),460px);max-height:min(calc(100% - 24px),760px);overflow:auto;pointer-events:auto;background:var(--SmartThemeBlurTintColor,#24232a);color:var(--SmartThemeBodyColor,#eee);border:1px solid var(--SmartThemeBorderColor,#777);border-radius:12px;box-shadow:0 16px 60px #0008;font-family:inherit}#${rootId} .wscz-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid #8884;cursor:move;touch-action:none;user-select:none}#${rootId} h2{font-size:20px;margin:0;font-weight:700}#${rootId} .wscz-close{font-size:28px;line-height:1;border:0;background:none;color:inherit;cursor:pointer}#${rootId} .wscz-content{padding:15px 22px 20px}#${rootId} section{padding:15px 0;border-bottom:1px solid #8883}#${rootId} section:last-of-type{border:0}#${rootId} h3{margin:0 0 10px;font-size:15px;font-weight:700}#${rootId} .wscz-subhead{margin-top:16px}#${rootId} summary{cursor:pointer;font-weight:700;font-size:15px;line-height:1.5}#${rootId} details[open] summary{margin-bottom:12px}#${rootId} .wscz-tabs{display:flex;gap:20px;border-bottom:1px solid #8884;margin-bottom:14px}#${rootId} .wscz-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:8px 2px;cursor:pointer;font:inherit}#${rootId} .wscz-tab.is-selected{border-color:var(--SmartThemeQuoteColor,#bc9d77);font-weight:700}#${rootId} .wscz-add-row{display:flex;align-items:center;gap:8px;margin:16px 0}#${rootId} .wscz-add{border:1px solid #9998;background:transparent;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit}#${rootId} .wscz-plan{display:flex;align-items:center;gap:8px;border-bottom:1px solid #8883;padding:8px 0}#${rootId} .wscz-plan button{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit;padding:8px}#${rootId} .wscz-plan-apply:not(.wscz-plan-tick){flex:1;text-align:left;overflow-wrap:anywhere}#${rootId} .wscz-version{font-size:11px;font-weight:400;opacity:.85;background:transparent;color:inherit;border:1px solid #9998;border-radius:5px;padding:4px 7px;cursor:pointer}#${rootId} .wscz-export,#${rootId} .wscz-import{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px}#${rootId} .wscz-empty{opacity:.65;padding:14px 0}#${rootId} [hidden]{display:none!important}#${rootId} .wscz-api{font-size:12px;opacity:.7;overflow-wrap:anywhere}#${rootId} .wscz-options{display:flex;flex-wrap:wrap;gap:8px}#${rootId} .wscz-option{background:transparent;border:1px solid #9998;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px;min-height:38px}#${rootId} .wscz-option:hover{border-color:currentColor}#${rootId} .wscz-option.is-selected{background:var(--SmartThemeQuoteColor,#bc9d77);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-option:focus-visible,#${rootId} button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#${rootId} .wscz-question{margin:0 0 10px;font-size:14px}#${rootId} .wscz-help{border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;border-radius:50%;width:19px;height:19px;padding:0;font-size:12px;cursor:pointer}#${rootId} .wscz-message{font-size:13px;overflow-wrap:anywhere;color:var(--SmartThemeQuoteColor,#e4bb88);overflow-wrap:anywhere}</style>`;
+    $('head').append(style);
+    $('body').append(`<div id="${rootId}"><div class="wscz-panel" role="dialog" aria-label="万事成真配置"></div></div>`);
+    const entry = $('<div class="list-group-item flex-container flexGap5 interactable" id="wscz-entry"><i class="fa-solid fa-wand-magic-sparkles"></i><span>万事成真</span></div>');
+    entry.on('click', () => { try {
+        draw();
+        $(`#${rootId}`).addClass('visible');
+        if (!updateChecked)
+            void checkUpdate(false);
+    }
+    catch (e) {
+        toastr.error('无法读取当前预设');
+        console.error(e);
+    } });
+    $('#extensionsMenu').append(entry);
+    let lastApiKey = '';
+    const checkApi = () => {
+        try {
+            if (busy)
+                return;
+            const name = getLoadedPresetName(), info = apiInfo(), found = detectApi(info.source, info.model);
+            const key = JSON.stringify([name, info.source, info.model]);
+            if (key === lastApiKey)
+                return;
+            if (!found) {
+                lastApiKey = key;
+                return;
+            }
+            const preset = getPreset('in_use');
+            if (!preset.prompts.some(p => p.id === catalog.g3cot[0].id) || !preset.prompts.some(p => p.id === catalog.g4cot[0].id)) {
+                lastApiKey = key;
+                return;
+            }
+            const state = stateFor(name);
+            lastApiKey = key;
+            if (state.channel !== found.channel || state.model !== found.model)
+                void act('auto', `${found.channel}|${found.model}`);
+        }
+        catch (e) {
+            console.warn('[万事成真] 自动识别失败', e);
+        }
+    };
+    let pendingCheck;
+    const scheduleCheck = () => { if (pendingCheck)
+        clearTimeout(pendingCheck); pendingCheck = setTimeout(() => { if (busy) {
+        scheduleCheck();
+        return;
+    } checkApi(); }, 300); };
+    const listeners = [tavern_events.CHATCOMPLETION_SOURCE_CHANGED, tavern_events.CHATCOMPLETION_MODEL_CHANGED, tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleCheck));
+    scheduleCheck();
+    $(window).on('pagehide', () => { if (pendingCheck)
+        clearTimeout(pendingCheck); listeners.forEach(listener => listener.stop()); });
+    const root = $(`#${rootId}`);
+    root.on('click', '.wscz-close', () => root.removeClass('visible'));
+    const panel = root.find('.wscz-panel')[0];
+    const host = window.parent;
+    const clampPanel = () => { if (!panel.style.left || panel.style.left === '50%')
+        return; const w = host.innerWidth, h = host.innerHeight; const rect = panel.getBoundingClientRect(); panel.style.left = `${Math.max(0, Math.min(rect.left, Math.max(0, w - rect.width)))}px`; panel.style.top = `${Math.max(0, Math.min(rect.top, Math.max(0, h - rect.height)))}px`; };
+    let drag = null;
+    root.on('pointerdown', '.wscz-head', function (event) { const e = event.originalEvent; if (e.target.closest('button'))
+        return; const rect = panel.getBoundingClientRect(); panel.style.transform = 'none'; panel.style.left = `${rect.left}px`; panel.style.top = `${rect.top}px`; drag = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top }; this.setPointerCapture(e.pointerId); e.preventDefault(); });
+    root.on('pointermove', '.wscz-head', function (event) { if (!drag)
+        return; const e = event.originalEvent; panel.style.left = `${drag.left + e.clientX - drag.x}px`; panel.style.top = `${drag.top + e.clientY - drag.y}px`; clampPanel(); });
+    root.on('pointerup pointercancel lostpointercapture', '.wscz-head', () => { drag = null; });
+    host.addEventListener('resize', clampPanel);
+    $(window).on('pagehide', () => host.removeEventListener('resize', clampPanel));
+    root.on('click', '.wscz-export', () => { try {
+        const vars = getVariables({ type: 'script' });
+        const payload = { format: 'wanshi-plans', version: 1, presets: vars.wanshiPlans ?? {} };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = host.document.createElement('a');
+        a.href = url;
+        a.download = '万事成真-我的方案.json';
+        host.document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        rootMessage('方案已导出');
+    }
+    catch (e) {
+        toastr.error(e instanceof Error ? e.message : '导出失败');
+    } });
+    root.on('click', '.wscz-import', () => { root.find('.wscz-file')[0].click(); });
+    root.on('change', '.wscz-file', async function () { const input = this, file = input.files?.[0]; input.value = ''; if (!file)
+        return; try {
+        if (file.size > 5 * 1024 * 1024)
+            throw Error('备份文件超过 5MB');
+        const backup = validateBackup(JSON.parse(await file.text()));
+        const count = Object.values(backup).reduce((n, plans) => n + plans.length, 0);
+        if (!host.confirm(`导入 ${count} 个方案？现有方案会保留。`))
+            return;
+        const all = getVariables({ type: 'script' });
+        const merged = { ...(all.wanshiPlans ?? {}) };
+        for (const [name, plans] of Object.entries(backup)) {
+            const existing = Array.isArray(merged[name]) ? merged[name] : [];
+            merged[name] = [...existing, ...plans.map(plan => ({ ...plan, id: SillyTavern.uuidv4() }))];
+        }
+        all.wanshiPlans = merged;
+        replaceVariables(all, { type: 'script' });
+        draw();
+        rootMessage(`已导入 ${count} 个方案`);
+    }
+    catch (e) {
+        toastr.error(e instanceof Error ? e.message : '导入失败');
+    } });
+    root.on('click', '.wscz-update', () => { void checkUpdate(true); });
+    root.on('click', '[data-tab]', function () { activeTab = String($(this).data('tab')) === 'mine' ? 'mine' : 'wanshi'; draw(); });
+    root.on('click', '.wscz-add', () => { try {
+        const name = getLoadedPresetName();
+        const input = host.prompt('方案名称');
+        if (input === null)
+            return;
+        const title = input.trim();
+        if (!title) {
+            toastr.warning('请输入方案名称');
+            return;
+        }
+        const preset = getPreset('in_use');
+        const plans = savedPlans(name);
+        plans.push({ id: SillyTavern.uuidv4(), name: title, snapshot: captureSnapshot(preset.prompts, currentMeta(preset)) });
+        storePlans(name, plans);
+        draw();
+        root.find('.wscz-message').text('方案已保存');
+    }
+    catch (e) {
+        toastr.error(e instanceof Error ? e.message : '保存失败');
+    } });
+    root.on('click', '.wscz-plan-save', function () { try {
+        const name = getLoadedPresetName(), plans = savedPlans(name), id = String($(this).attr('data-plan-id')), plan = plans.find(p => p.id === id);
+        if (!plan)
+            return;
+        if (!host.confirm(`确定用当前预设覆盖「${plan.name}」吗？`))
+            return;
+        const preset = getPreset('in_use');
+        plan.snapshot = captureSnapshot(preset.prompts, currentMeta(preset));
+        storePlans(name, plans);
+        draw();
+        root.find('.wscz-message').text('方案已覆盖');
+    }
+    catch (e) {
+        toastr.error(e instanceof Error ? e.message : '覆盖失败');
+    } });
+    root.on('click', '.wscz-plan-delete', function () { const name = getLoadedPresetName(), plans = savedPlans(name), id = String($(this).attr('data-plan-id')), plan = plans.find(p => p.id === id); if (!plan || !host.confirm(`确定删除「${plan.name}」吗？`))
+        return; storePlans(name, plans.filter(p => p.id !== id)); draw(); root.find('.wscz-message').text('方案已删除'); });
+    root.on('click', '.wscz-plan-apply', function () { const id = String($(this).attr('data-plan-id')); void applySavedPlan(id); });
+    root.on('click', '.wscz-option', function () { void act(String($(this).data('group')), String($(this).data('value'))); });
+    root.on('click', '.wscz-help', function () { const msg = String($(this).data('help')); const area = root.find('.wscz-message'); area.text(area.text() === msg ? '' : msg); });
+    $(window).on('pagehide', () => { $('#wscz-entry,#wscz-style').remove(); root.remove(); });
+}
+$(() => { errorCatched(init)(); });
+
+/******/ })()
+;
