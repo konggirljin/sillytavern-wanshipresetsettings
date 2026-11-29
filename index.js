@@ -187,7 +187,7 @@ function replaceScriptContent(trees, id, content) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.3.3', PRESET_VERSION = '1.81';
+const SCRIPT_VERSION = '0.3.4', PRESET_VERSION = '1.81';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -428,8 +428,13 @@ function init() {
     $('head').append(style);
     $('body').append(`<div id="${rootId}"><div class="wscz-panel" role="dialog" aria-label="万事成真配置"></div></div>`);
     const entry = $('<div class="list-group-item flex-container flexGap5 interactable" id="wscz-entry"><i class="fa-solid fa-wand-magic-sparkles"></i><span>万事成真</span></div>');
-    entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); const overlay = $(`#${rootId}`); const dialog = overlay.find('.wscz-panel'); dialog.css({ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }); overlay.addClass('visible'); try {
+    entry.on('click', event => { console.info('[万事成真诊断] 已收到入口点击'); event.stopPropagation(); $('body').trigger('click'); const overlay = $(`#${rootId}`); const dialog = overlay.find('.wscz-panel'); dialog.css({ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }); overlay.addClass('visible'); try {
         draw();
+        const element = dialog[0];
+        const rect = element.getBoundingClientRect();
+        const view = window.parent;
+        const computed = view.getComputedStyle(element);
+        console.info('[万事成真诊断] 窗口状态', JSON.stringify({ width: Math.round(rect.width), height: Math.round(rect.height), left: Math.round(rect.left), top: Math.round(rect.top), viewportWidth: view.innerWidth, viewportHeight: view.innerHeight, display: computed.display, visibility: computed.visibility }));
         if (!updateChecked)
             void checkUpdate(false);
     }
@@ -439,6 +444,7 @@ function init() {
         console.error('[万事成真]', e);
     } });
     $('#extensionsMenu').append(entry);
+    console.info('[万事成真诊断] 脚本已加载，版本 0.3.4');
     let lastApiKey = '';
     const checkApi = () => {
         try {
