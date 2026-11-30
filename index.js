@@ -249,13 +249,137 @@ async function ensureFoundation(manager, setControl, isActive) {
     return changed;
 }
 
+;// ./src/万事成真配置助手/recommendation-catalog.json
+const recommendation_catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"general":{"nickname":{"id":"8a2e4798-ded5-46cf-a1c9-1e3d32544ad1","name":"禁止起暱稱"},"repeat":{"id":"91951bf9-54b4-452c-8ebf-8b65f8647d9d","name":"防复读爱好 @慢点吃"},"account":{"id":"68ee6ab1-cf22-473c-a81e-a2acd36b81a7","name":"禁止算帐"},"past":{"id":"00cdf09f-e044-4d75-bde4-4f59a314c194","name":"防回忆过去"},"multi":{"id":"40da9755-37b1-4ea6-8d9b-95908dca3670","name":"多人互动"},"real":{"id":"25361efc-5b93-4dcb-b3a6-48da1a0dafcd","name":"现实世界"},"secret":{"id":"eb522fc9-f1c8-45f8-86cd-b60073731637","name":"防全知秘密栏"},"notsoft":{"id":"6e2c1a9c-09e0-4c4a-8a10-9061d703ed45","name":"独立角色 别太温柔"},"dark":{"id":"ee711184-b84a-46b8-9174-74fb3ed87f2a","name":"通用增强阴暗面"},"dark4":{"id":"fabe9cf2-16cd-485a-bf16-07ca72876398","name":"强化阴暗（选开）"},"lightwhite":{"id":"7d4d990c-2b03-43a8-b26b-3f3d5e0a02be","name":"防白給"},"heavywhite":{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）"},"clean4":{"id":"22fea31c-3277-455b-8030-79c95100b6aa","name":"└─二选一：语言净化 @三水"},"cliche4":{"id":"8b76dc5e-0fe6-49a4-bc51-d18fdc132fb0","name":"4a强力八股禁词 ＠三水"},"depth":{"id":"88d70511-16b8-4634-8853-d5ed03a5d185","name":"深度角色（4a） （无random付费v用）"},"independent":{"id":"871fe233-d628-467e-92ee-243a3133291a","name":"独立角色（4a） （无random付费用）"},"notcling":{"id":"6c30626e-cee9-4cd0-8140-8c595064a73e","name":"不倒贴不恋爱脑"},"love":{"id":"748ae7e1-ae09-4602-92a9-617e0e2dbe8e","name":"真爱无敌（4a突然变冷硬开这个）"}},"style":{"start":{"id":"7712bb5b-aaa3-4d1a-bb10-00f75f0b325e","name":"|—📚文风—|"},"end":{"id":"7cc9e5cf-5efb-4f9c-bb41-6cbd1690d21d","name":"|—📚文风—|"},"ice":{"id":"f39ca99f-a2ff-4126-9077-a701c95158a1","name":"└─冰与火之歌  @Yukino"},"patina":{"id":"prompt_1791628115930_ykn97ld","name":"└─锈金 · Patina @三水"}},"plot":{"g4_normal":{"id":"09bca3a7-3504-48d4-a40f-ef338cd5cf7e","name":"└─正常推进"},"g4_world":{"id":"27572a69-3afe-4e58-9028-cd0a1a33efd7","name":"└─大世界群像剧情"},"g3_world":{"id":"8e4d5a73-18a2-494f-9955-1681c60bbb89","name":"└─大世界群像剧情"},"g4_main":{"id":"a6683a16-aa84-4a09-9df0-d0f7197b1fba","name":"└─主线/大纲思考"},"g3_main":{"id":"231bc5c8-58d3-4e76-96dd-9f2cbebd20b7","name":"└─主线/大纲思考"},"g4_deep":{"id":"973db4f4-cfaa-4942-a748-7f7a03ad8adb","name":"└─细腻deeptalk"},"g3_deep":{"id":"1118d6df-f9ea-4248-955e-880f5aaeff9f","name":"└─细腻deeptalk"},"g4_fan":{"id":"7cef4ba5-fa72-413b-b461-1aec68ae7a55","name":"同人思考（选开）"},"g3_fan":{"id":"0ce63486-3334-49cb-b26e-2b89d975190f","name":"同人思考（选开）"}}}');
+;// ./src/万事成真配置助手/recommendations.ts
+
+const recommendationCatalog = recommendation_catalog_namespaceObject;
+const family = (model) => { if (['3.1', '3.8'].includes(model))
+    return 'g3'; if (['4a', '4c', '4h'].includes(model))
+    return 'g4'; throw Error('请先选择模型'); };
+function recommendationChanges(prompts, key, model, nsfw) {
+    const c = recommendationCatalog, edits = new Map();
+    const on = (e) => edits.set(e.id, true), off = (e) => edits.set(e.id, false);
+    const cot = () => { if (nsfw)
+        throw Error('当前是 NSFW CoT，请先关闭 NSFW 再使用此方案'); return family(model); };
+    const byFamily = (g3, g4) => cot() === 'g3' ? g3 : g4;
+    const exclusiveStyle = (target) => { const start = prompts.findIndex(p => p.id === c.style.start.id), end = prompts.findIndex(p => p.id === c.style.end.id); if (start < 0 || end <= start)
+        throw Error('找不到完整文风区域，未应用方案'); for (const p of prompts.slice(start + 1, end))
+        if (/^\s*└/.test(p.name))
+            edits.set(p.id, p.id === target.id); on(target); };
+    const exclusivePlot = (f, target) => { const start = f === 'g3' ? '0a5763cb-7996-4060-bbb4-11d1f5c23d63' : 'b0fca35a-510f-47ad-8ded-ced2791e540f'; const end = f === 'g3' ? '95ea1714-2d43-4c5b-905a-725f4470e0d5' : '2318451f-efc8-4c57-93d4-922f80995109'; const a = prompts.findIndex(p => p.id === start), b = prompts.findIndex(p => p.id === end); if (a < 0 || b <= a)
+        throw Error('找不到完整剧情推进区域，未应用方案'); for (const p of prompts.slice(a + 1, b))
+        if (/^\s*└/.test(p.name))
+            edits.set(p.id, p.id === target.id); on(target); };
+    switch (key) {
+        case 'multi':
+            on(c.general.multi);
+            on(byFamily(c.plot.g3_world, c.plot.g4_world));
+            break;
+        case 'real':
+            on(c.general.real);
+            break;
+        case 'main':
+            on(byFamily(c.plot.g3_main, c.plot.g4_main));
+            break;
+        case 'secret':
+            on(c.general.secret);
+            break;
+        case 'fan':
+            on(byFamily(c.plot.g3_fan, c.plot.g4_fan));
+            break;
+        case 'dog':
+            for (const e of [c.general.nickname, c.general.repeat, c.general.account, c.general.past])
+                on(e);
+            break;
+        case 'beijing_light':
+            exclusiveStyle(c.style.ice);
+            if (family(model) === 'g4') {
+                cot();
+                on(c.general.clean4);
+            }
+            break;
+        case 'beijing_heavy':
+            exclusiveStyle(c.style.patina);
+            on(c.general.cliche4);
+            if (family(model) === 'g4') {
+                cot();
+                on(c.general.clean4);
+            }
+            break;
+        case 'gentle':
+            if (!['4a', '4h'].includes(model))
+                throw Error('此方案适用于 4a 或 4h');
+            for (const e of [c.general.depth, c.general.independent, c.general.notcling])
+                off(e);
+            on(c.general.love);
+            break;
+        case 'tough_light':
+            on(c.general.notsoft);
+            off(c.general.dark);
+            off(c.general.dark4);
+            break;
+        case 'tough_heavy':
+            on(c.general.notsoft);
+            on(c.general.dark);
+            off(c.general.dark4);
+            break;
+        case 'tough_max':
+            if (cot() !== 'g4')
+                throw Error('Pro Max 需要 G4 CoT');
+            on(c.general.notsoft);
+            on(c.general.dark);
+            on(c.general.dark4);
+            break;
+        case 'white_light':
+            on(c.general.lightwhite);
+            off(c.general.heavywhite);
+            break;
+        case 'white_heavy':
+            if (cot() !== 'g4')
+                throw Error('重度防白给需要 G4 CoT');
+            on(c.general.heavywhite);
+            off(c.general.lightwhite);
+            break;
+        case 'deep': {
+            const f = cot();
+            exclusivePlot(f, f === 'g3' ? c.plot.g3_deep : c.plot.g4_deep);
+            exclusiveStyle(c.style.ice);
+            break;
+        }
+        default: throw Error('未知推荐方案');
+    }
+    for (const [id, enabled] of edits)
+        if (enabled && !prompts.some(p => p.id === id)) {
+            const entries = Object.values(c).flatMap(group => Object.values(group));
+            throw Error(`缺少条目：${entries.find(e => e.id === id)?.name ?? id}`);
+        }
+    return edits;
+}
+function applyRecommendation(prompts, key, model, nsfw) { const edits = recommendationChanges(prompts, key, model, nsfw); for (const p of prompts)
+    if (edits.has(p.id))
+        p.enabled = edits.get(p.id); return [...edits].filter(([, v]) => v).map(([id]) => id); }
+function recommendationMatches(prompts, key, model, nsfw) {
+    try {
+        const edits = recommendationChanges(prompts, key, model, nsfw);
+        return [...edits].every(([id, on]) => { const p = prompts.find(x => x.id === id); return on ? !!p?.enabled : !p?.enabled; });
+    }
+    catch {
+        return false;
+    }
+}
+function selectedRecommendation(prompts, keys, model, nsfw) {
+    return keys.find(key => recommendationMatches(prompts, key, model, nsfw)) ?? null;
+}
+
 ;// ./src/万事成真配置助手/index.ts
 
 
 
 
+
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.3.9', PRESET_VERSION = '1.81';
+const SCRIPT_VERSION = '0.4.0', PRESET_VERSION = '1.81';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -281,7 +405,32 @@ function draw() {
     const baseSimple = isOn(prompts, catalog.language[0].id), baseTraditional = isOn(prompts, catalog.language[1].id);
     const bilingual = isOn(prompts, catalog.dialogue[0].id), cantonese = isOn(prompts, catalog.dialogue[1].id);
     const light = isOn(prompts, catalog.story[0].id), heavy = state.heavy ?? isOn(prompts, catalog.story[1].id);
+    const effective = prompts.map(p => ({ ...p }));
+    const groupMeta = currentMeta(getPreset('in_use'));
+    const offGroups = new Set((groupMeta?.groups ?? []).filter((g) => g.enabled === false).map((g) => g.id));
+    for (const p of effective)
+        if (offGroups.has(groupMeta?.prompts?.[p.id]?.groupId))
+            p.enabled = false;
+    const selectedModel = state.model ?? '', nsfw = state.nsfw ?? !!effective.find(p => p.id === catalog.nsfw.find(e => e.name.includes('开nsfw思考'))?.id)?.enabled;
+    const grouped = (keys) => selectedRecommendation(effective, keys, selectedModel, nsfw);
+    const tone = grouped(['tough_max', 'tough_heavy', 'tough_light', 'white_light']), white = grouped(['white_heavy', 'white_light']), beijing = grouped(['beijing_heavy', 'beijing_light']);
+    const match = (key) => recommendationMatches(effective, key, selectedModel, nsfw);
+    const pName = (entry) => prompts.find(p => p.id === entry.id)?.name.trim() || entry.name;
+    const modelName = (g3, g4) => selectedModel.startsWith('3.') ? pName(g3) : ['4a', '4c', '4h'].includes(selectedModel) ? pName(g4) : `G3：${pName(g3)}；G4：${pName(g4)}`;
+    const recNames = { multi: '大世界群像／多人卡', real: '真实世界卡', main: '主线卡', secret: '有秘密／防全知很重要的卡', fan: '同人卡', dog: '禁止起昵称＋复读爱好＋算账＋回忆过去', beijing_light: '轻度去京爷', beijing_heavy: '重度去京爷', gentle: '变温柔方案', tough_light: '别温柔轻量方案', tough_heavy: '别温柔重量方案', tough_max: '别温柔 Pro Max 方案', white_light: '轻度防白给方案', white_heavy: '重度防白给方案', deep: '细腻 deeptalk' };
+    const c = recommendationCatalog;
+    const help = {
+        multi: `开启「${pName(c.general.multi)}」和「${modelName(c.plot.g3_world, c.plot.g4_world)}」，不关闭其他剧情。`, real: `开启「${pName(c.general.real)}」。`, main: `开启「${modelName(c.plot.g3_main, c.plot.g4_main)}」，不关闭其他剧情。`, secret: `开启「${pName(c.general.secret)}」。`, fan: `开启「${modelName(c.plot.g3_fan, c.plot.g4_fan)}」。`,
+        dog: `开启「${pName(c.general.nickname)}」「${pName(c.general.repeat)}」「${pName(c.general.account)}」「${pName(c.general.past)}」。`,
+        beijing_light: `开启「${pName(c.style.ice)}」；G4 另开启「${pName(c.general.clean4)}」，关闭其他文风子条目。`, beijing_heavy: `开启「${pName(c.style.patina)}」「${pName(c.general.cliche4)}」；G4 另开启「${pName(c.general.clean4)}」，关闭其他文风子条目。`,
+        gentle: `开启「${pName(c.general.love)}」，关闭「${pName(c.general.depth)}」「${pName(c.general.independent)}」「${pName(c.general.notcling)}」。仅 4a／4h。`,
+        tough_light: `开启「${pName(c.general.notsoft)}」，关闭「${pName(c.general.dark)}」「${pName(c.general.dark4)}」。`, tough_heavy: `开启「${pName(c.general.notsoft)}」「${pName(c.general.dark)}」，关闭「${pName(c.general.dark4)}」。`, tough_max: `开启「${pName(c.general.notsoft)}」「${pName(c.general.dark)}」「${pName(c.general.dark4)}」。仅 G4 CoT。`, white_light: `开启「${pName(c.general.lightwhite)}」，关闭「${pName(c.general.heavywhite)}」。`, white_heavy: `开启「${pName(c.general.heavywhite)}」，关闭「${pName(c.general.lightwhite)}」。仅 G4 CoT。`,
+        deep: `开启「${modelName(c.plot.g3_deep, c.plot.g4_deep)}」「${pName(c.style.ice)}」，关闭当前模型其他剧情 CoT 及其他文风子条目。`
+    };
+    const attr = (value) => escapeText(value).replace(/"/g, '&quot;');
+    const recButton = (key, active) => `<div class="wscz-rec-item"><button type="button" class="wscz-option${checked(active)}" data-group="recommendation" data-value="${key}" aria-pressed="${active}">${recNames[key]}</button><button type="button" class="wscz-help" data-help="${attr(help[key])}" aria-label="查看方案说明">?</button></div>`;
     const box = $(`#${rootId} .wscz-panel`);
+    const previousScroll = box.find('.wscz-content').scrollTop() ?? 0;
     const recommendationOpen = box.find('.wscz-story-details').prop('open') === true;
     const routingOpen = box.find('.wscz-routing-details').prop('open') === true;
     const problemOpen = box.find('.wscz-routing-problem').prop('open') === true;
@@ -291,11 +440,20 @@ function draw() {
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
     <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>针对技术问题疑难杂症</summary><details class="wscz-routing-problem" ${problemOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1.0破甲方案</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部和顶部，尾部保持原样。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），并切换到旧版无随机数组尾部，关闭其他尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，并切换到旧版无随机数组尾部，关闭其他尾部；3.1／3.8 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></details></section>
-    <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary><p class="wscz-question">char 太白给了，怎么办？ <button class="wscz-help" type="button" data-help="重量方案使用 G4 CoT，NSFW 或 G3 CoT 下不生效。两种方案可同时开启。">?</button></p><div class="wscz-options">${btn('story', 'light', '轻量防白给方案', light)}${btn('story', 'heavy', '重量防白给方案', !!heavy)}</div></details></section>
+    <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary>
+      <div class="wscz-rec-section"><h3>我在玩……</h3><div class="wscz-rec-list">${['multi', 'real', 'main', 'secret', 'fan'].map(k => recButton(k, match(k))).join('')}</div></div>
+      <div class="wscz-rec-section"><h3>一键上全套哈基米狗链</h3><div class="wscz-rec-list">${recButton('dog', match('dog'))}</div></div>
+      <div class="wscz-rec-section"><h3>北京味太重了，怎么办？</h3><div class="wscz-rec-list">${recButton('beijing_light', beijing === 'beijing_light')}${recButton('beijing_heavy', beijing === 'beijing_heavy')}</div></div>
+      <div class="wscz-rec-section"><h3>我用 4a／4h，但 char 太凶了怎么办？</h3><div class="wscz-rec-list">${recButton('gentle', match('gentle'))}</div></div>
+      <div class="wscz-rec-section"><h3>char 温柔得 OOC 了，怎么办？</h3><div class="wscz-rec-list">${['tough_light', 'tough_heavy', 'tough_max', 'white_light'].map(k => recButton(k, tone === k)).join('')}</div></div>
+      <div class="wscz-rec-section"><h3>char 太白给了，怎么办？</h3><div class="wscz-rec-list">${recButton('white_light', white === 'white_light')}${recButton('white_heavy', white === 'white_heavy')}</div></div>
+      <div class="wscz-rec-section"><h3>总是有 NPC 打断，怎么办？</h3><div class="wscz-rec-list">${recButton('deep', match('deep'))}</div></div>
+    </details></section>
     </div><div class="wscz-mine" ${activeTab !== 'mine' ? 'hidden' : ''}>
       <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
       <div class="wscz-plan-list">${savedPlans(name).map(plan => `<div class="wscz-plan"><button type="button" class="wscz-plan-apply" data-plan-id="${escapeText(plan.id)}">${escapeText(plan.name)}</button><button type="button" class="wscz-plan-apply wscz-plan-tick" data-plan-id="${escapeText(plan.id)}" title="应用方案" aria-label="应用方案">✅</button><button type="button" class="wscz-plan-save" data-plan-id="${escapeText(plan.id)}" title="覆盖方案" aria-label="覆盖方案">💾</button><button type="button" class="wscz-plan-delete" data-plan-id="${escapeText(plan.id)}" title="删除方案" aria-label="删除方案">🗑️</button></div>`).join('') || '<div class="wscz-empty">暂无方案</div>'}</div>
     </div><div class="wscz-advanced" ${activeTab !== 'advanced' ? 'hidden' : ''}><label class="wscz-setting"><input type="checkbox" class="wscz-foundation-toggle" ${foundationEnabled() ? 'checked' : ''}><span>切换到万事成真时自动切换推理格式</span></label></div></div>`);
+    box.find('.wscz-content').scrollTop(previousScroll);
 }
 async function act(group, value) {
     if (busy)
@@ -320,7 +478,8 @@ async function act(group, value) {
         if (group === 'story' && value === 'heavy' && action.enabled && (state.nsfw || !state.model || ['3.1', '3.8'].includes(state.model)))
             throw Error('重量方案需要先选择 4a、4c 或 4h 并关闭 NSFW');
         const preview = current.prompts.map(p => ({ ...p }));
-        const needed = applyAction(preview, action);
+        const applyCurrent = (p) => group === 'recommendation' ? applyRecommendation(p, value, state.model ?? '', action.nsfw) : applyAction(p, action);
+        const needed = applyCurrent(preview);
         if ((group === 'model' || group === 'nsfw' || group === 'auto') && !(group === 'nsfw' ? action.value : action.nsfw)) {
             const chosen = group === 'model' ? value : group === 'auto' ? value.split('|')[1] : state.model;
             if (chosen && !['3.1', '3.8'].includes(chosen) && (state.heavy ?? isOn(current.prompts, catalog.story[1].id)))
@@ -333,7 +492,7 @@ async function act(group, value) {
             if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
                 throw Error('柏宝箱分组暂时无法同步，请先打开酒馆预设面板后重试');
         const previousHeavy = state.heavy ?? isOn(current.prompts, catalog.story[1].id);
-        await updatePresetWith('in_use', preset => { applyAction(preset.prompts, action); if ((group === 'model' || group === 'nsfw' || group === 'auto') && !(group === 'nsfw' ? action.value : action.nsfw)) {
+        await updatePresetWith('in_use', preset => { applyCurrent(preset.prompts); if ((group === 'model' || group === 'nsfw' || group === 'auto') && !(group === 'nsfw' ? action.value : action.nsfw)) {
             const chosen = group === 'model' ? value : group === 'auto' ? value.split('|')[1] : state.model;
             if (chosen && !['3.1', '3.8'].includes(chosen) && previousHeavy) {
                 const p = preset.prompts.find(x => x.id === catalog.story[1].id);
@@ -380,7 +539,11 @@ async function act(group, value) {
             toastr.success(`已应用：${labels[value] ?? '方案'}`, '万事成真');
         }
         else if (group === 'story')
-            toastr.success(action.enabled ? '已开启防白给方案' : '已关闭防白给方案', '万事成真');
+            toastr.success(action.enabled ? `已开启${value === 'light' ? '轻度' : '重度'}防白给方案` : `已关闭${value === 'light' ? '轻度' : '重度'}防白给方案`, '万事成真');
+        else if (group === 'recommendation') {
+            const message = $(`#${rootId} [data-group="recommendation"][data-value="${value}"]`).first().text();
+            toastr.success(`已应用：${message}`, '万事成真');
+        }
     }
     catch (e) {
         const message = e instanceof Error ? e.message : '应用失败';
@@ -388,6 +551,8 @@ async function act(group, value) {
         $(`#${rootId} .wscz-message`).text(message);
         if (group === 'auto')
             toastr.error(message, '万事成真：自动切换失败');
+        else if (group === 'recommendation')
+            toastr.error(message, '万事成真：方案未应用');
     }
     finally {
         busy = false;
@@ -535,7 +700,7 @@ async function setupFoundation() {
         toastr.success('已自动切换到 foundation 推理格式', '万事成真');
 }
 function init() {
-    const style = `<style id="wscz-style">#${rootId}{display:none;position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:2147483000;pointer-events:none}#${rootId}.visible{display:block}#${rootId} *{box-sizing:border-box}#${rootId} .wscz-panel{position:fixed;left:50vw;top:50dvh;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),460px);max-height:min(calc(100dvh - 24px),760px);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:var(--SmartThemeBlurTintColor,#24232a);color:var(--SmartThemeBodyColor,#eee);border:1px solid var(--SmartThemeBorderColor,#777);border-radius:12px;box-shadow:0 16px 60px #0008;font-family:inherit}#${rootId} .wscz-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid #8884;cursor:move;touch-action:none;user-select:none;flex-shrink:0}#${rootId} h2{font-size:20px;margin:0;font-weight:700}#${rootId} .wscz-close{font-size:28px;line-height:1;border:0;background:none;color:inherit;cursor:pointer}#${rootId} .wscz-content{padding:15px 22px 20px;overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}#${rootId} section{padding:15px 0;border-bottom:1px solid #8883}#${rootId} section:last-of-type{border:0}#${rootId} h3{margin:0 0 10px;font-size:15px;font-weight:700}#${rootId} .wscz-subhead{margin-top:16px}#${rootId} summary{cursor:pointer;font-weight:700;font-size:15px;line-height:1.5}#${rootId} details[open] summary{margin-bottom:12px}#${rootId} .wscz-tabs{display:flex;gap:20px;border-bottom:1px solid #8884;margin-bottom:14px}#${rootId} .wscz-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:8px 2px;cursor:pointer;font:inherit}#${rootId} .wscz-tab.is-selected{border-color:var(--SmartThemeQuoteColor,#bc9d77);font-weight:700}#${rootId} .wscz-setting{display:flex;align-items:flex-start;gap:10px;padding:16px 0;line-height:1.5;cursor:pointer}#${rootId} .wscz-setting input{margin-top:4px}#${rootId} .wscz-add-row{display:flex;align-items:center;gap:8px;margin:16px 0}#${rootId} .wscz-add{border:1px solid #9998;background:transparent;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit}#${rootId} .wscz-plan{display:flex;align-items:center;gap:8px;border-bottom:1px solid #8883;padding:8px 0}#${rootId} .wscz-plan button{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit;padding:8px}#${rootId} .wscz-plan-apply:not(.wscz-plan-tick){flex:1;text-align:left;overflow-wrap:anywhere}#${rootId} .wscz-version{font-size:11px;font-weight:400;opacity:.85;background:transparent;color:inherit;border:1px solid #9998;border-radius:5px;padding:4px 7px;cursor:pointer}#${rootId} .wscz-update.update-available{background:var(--SmartThemeQuoteColor,#d8b27b);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-export,#${rootId} .wscz-import{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px}#${rootId} .wscz-empty{opacity:.65;padding:14px 0}#${rootId} [hidden]{display:none!important}#${rootId} .wscz-api{font-size:12px;opacity:.7;overflow-wrap:anywhere}#${rootId} .wscz-options{display:flex;flex-wrap:wrap;gap:8px}#${rootId} .wscz-option{background:transparent;border:1px solid #9998;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px;min-height:38px}#${rootId} .wscz-option:hover{border-color:currentColor}#${rootId} .wscz-option.is-selected{background:var(--SmartThemeQuoteColor,#bc9d77);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-option:focus-visible,#${rootId} button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#${rootId} .wscz-routing-problem>summary{color:var(--SmartThemeQuoteColor,inherit)}#${rootId} .wscz-route-item{display:flex;align-items:center;gap:8px}#${rootId} .wscz-route-item .wscz-route-button{flex:1}#${rootId} .wscz-route h3{margin:0 0 8px}#${rootId} .wscz-route-notes{font-size:12px;opacity:.8;line-height:1.6;margin-bottom:14px}#${rootId} .wscz-route-flow{display:flex;flex-direction:column;align-items:stretch}#${rootId} .wscz-inline-help{font-size:12px;line-height:1.5;padding:8px 10px;color:var(--SmartThemeQuoteColor,inherit)}#${rootId} .wscz-route-tail{align-self:center;border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:12px;opacity:.8;cursor:pointer;padding:8px}#${rootId} .wscz-route-next{text-align:center;display:flex;flex-direction:column;line-height:1.2;padding:5px 0;opacity:.8}#${rootId} .wscz-route-next small{font-size:11px}#${rootId} .wscz-route-next span{font-size:19px}#${rootId} .wscz-incense-effect{position:fixed;left:50%;top:55%;z-index:2147483647;pointer-events:none;font-size:42px;animation:wscz-incense-rise 2s ease-out forwards}@keyframes wscz-incense-rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-100px);opacity:0}}#${rootId} .wscz-question{margin:0 0 10px;font-size:14px}#${rootId} .wscz-help{border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;border-radius:50%;width:19px;height:19px;padding:0;font-size:12px;cursor:pointer}#${rootId} .wscz-message{font-size:13px;overflow-wrap:anywhere;color:var(--SmartThemeQuoteColor,#e4bb88);overflow-wrap:anywhere}</style>`;
+    const style = `<style id="wscz-style">#${rootId}{display:none;position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:2147483000;pointer-events:none}#${rootId}.visible{display:block}#${rootId} *{box-sizing:border-box}#${rootId} .wscz-panel{position:fixed;left:50vw;top:50dvh;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),460px);max-height:min(calc(100dvh - 24px),760px);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:var(--SmartThemeBlurTintColor,#24232a);color:var(--SmartThemeBodyColor,#eee);border:1px solid var(--SmartThemeBorderColor,#777);border-radius:12px;box-shadow:0 16px 60px #0008;font-family:inherit}#${rootId} .wscz-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid #8884;cursor:move;touch-action:none;user-select:none;flex-shrink:0}#${rootId} h2{font-size:20px;margin:0;font-weight:700}#${rootId} .wscz-close{font-size:28px;line-height:1;border:0;background:none;color:inherit;cursor:pointer}#${rootId} .wscz-content{padding:15px 22px 20px;overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}#${rootId} section{padding:15px 0;border-bottom:1px solid #8883}#${rootId} section:last-of-type{border:0}#${rootId} h3{margin:0 0 10px;font-size:15px;font-weight:700}#${rootId} .wscz-subhead{margin-top:16px}#${rootId} summary{cursor:pointer;font-weight:700;font-size:15px;line-height:1.5}#${rootId} details[open] summary{margin-bottom:12px}#${rootId} .wscz-tabs{display:flex;gap:20px;border-bottom:1px solid #8884;margin-bottom:14px}#${rootId} .wscz-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:8px 2px;cursor:pointer;font:inherit}#${rootId} .wscz-tab.is-selected{border-color:var(--SmartThemeQuoteColor,#bc9d77);font-weight:700}#${rootId} .wscz-setting{display:flex;align-items:flex-start;gap:10px;padding:16px 0;line-height:1.5;cursor:pointer}#${rootId} .wscz-setting input{margin-top:4px}#${rootId} .wscz-add-row{display:flex;align-items:center;gap:8px;margin:16px 0}#${rootId} .wscz-add{border:1px solid #9998;background:transparent;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit}#${rootId} .wscz-plan{display:flex;align-items:center;gap:8px;border-bottom:1px solid #8883;padding:8px 0}#${rootId} .wscz-plan button{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit;padding:8px}#${rootId} .wscz-plan-apply:not(.wscz-plan-tick){flex:1;text-align:left;overflow-wrap:anywhere}#${rootId} .wscz-version{font-size:11px;font-weight:400;opacity:.85;background:transparent;color:inherit;border:1px solid #9998;border-radius:5px;padding:4px 7px;cursor:pointer}#${rootId} .wscz-update.update-available{background:var(--SmartThemeQuoteColor,#d8b27b);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-export,#${rootId} .wscz-import{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px}#${rootId} .wscz-empty{opacity:.65;padding:14px 0}#${rootId} [hidden]{display:none!important}#${rootId} .wscz-api{font-size:12px;opacity:.7;overflow-wrap:anywhere}#${rootId} .wscz-options{display:flex;flex-wrap:wrap;gap:8px}#${rootId} .wscz-option{background:transparent;border:1px solid #9998;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px;min-height:38px}#${rootId} .wscz-option:hover{border-color:currentColor}#${rootId} .wscz-option.is-selected{background:var(--SmartThemeQuoteColor,#bc9d77);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-option:focus-visible,#${rootId} button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#${rootId} .wscz-routing-problem>summary{color:var(--SmartThemeQuoteColor,inherit)}#${rootId} .wscz-rec-section{padding-top:16px}#${rootId} .wscz-rec-section h3{font-size:14px;line-height:1.5}#${rootId} .wscz-rec-list{display:flex;flex-direction:column;gap:8px}#${rootId} .wscz-rec-item{display:flex;align-items:center;gap:8px}#${rootId} .wscz-rec-item .wscz-option{flex:1;text-align:left}#${rootId} .wscz-route-item{display:flex;align-items:center;gap:8px}#${rootId} .wscz-route-item .wscz-route-button{flex:1}#${rootId} .wscz-route h3{margin:0 0 8px}#${rootId} .wscz-route-notes{font-size:12px;opacity:.8;line-height:1.6;margin-bottom:14px}#${rootId} .wscz-route-flow{display:flex;flex-direction:column;align-items:stretch}#${rootId} .wscz-inline-help{font-size:12px;line-height:1.5;padding:8px 10px;color:var(--SmartThemeQuoteColor,inherit)}#${rootId} .wscz-route-tail{align-self:center;border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:12px;opacity:.8;cursor:pointer;padding:8px}#${rootId} .wscz-route-next{text-align:center;display:flex;flex-direction:column;line-height:1.2;padding:5px 0;opacity:.8}#${rootId} .wscz-route-next small{font-size:11px}#${rootId} .wscz-route-next span{font-size:19px}#${rootId} .wscz-incense-effect{position:fixed;left:50%;top:55%;z-index:2147483647;pointer-events:none;font-size:42px;animation:wscz-incense-rise 2s ease-out forwards}@keyframes wscz-incense-rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-100px);opacity:0}}#${rootId} .wscz-question{margin:0 0 10px;font-size:14px}#${rootId} .wscz-help{border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;border-radius:50%;width:19px;height:19px;padding:0;font-size:12px;cursor:pointer}#${rootId} .wscz-message{font-size:13px;overflow-wrap:anywhere;color:var(--SmartThemeQuoteColor,#e4bb88);overflow-wrap:anywhere}</style>`;
     $('head').append(style);
     $('body').append(`<div id="${rootId}"><div class="wscz-panel" role="dialog" aria-label="万事成真配置"></div></div>`);
     const entry = $('<div class="list-group-item flex-container flexGap5 interactable" id="wscz-entry"><i class="fa-solid fa-wand-magic-sparkles"></i><span>万事成真</span></div>');
@@ -555,7 +720,7 @@ function init() {
         console.error('[万事成真]', e);
     } });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.3.6');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.4.0');
     let lastApiKey = '';
     const checkApi = () => {
         try {
@@ -710,7 +875,7 @@ function init() {
     root.on('click', '.wscz-plan-apply', function () { const id = String($(this).attr('data-plan-id')); void applySavedPlan(id); });
     root.on('click', '.wscz-incense', () => { const effect = $('<div class="wscz-incense-effect" aria-hidden="true">🪔🙏</div>').appendTo(root.find('.wscz-panel')); setTimeout(() => effect.remove(), 2000); toastr.info('别的也没什么可求，只求不再路由，让我能安安稳稳玩airp，那便是天大的福气'); });
     root.on('click', '.wscz-option[data-group]', function () { void act(String($(this).data('group')), String($(this).data('value'))); });
-    root.on('click', '.wscz-help', function () { const msg = String($(this).data('help')); const row = $(this).closest('.wscz-route-item'); if (row.length) {
+    root.on('click', '.wscz-help', function () { const msg = String($(this).data('help')); const row = $(this).closest('.wscz-route-item,.wscz-rec-item'); if (row.length) {
         const old = row.next('.wscz-inline-help');
         if (old.length) {
             old.remove();
