@@ -251,7 +251,7 @@ async function ensureFoundation(manager, setControl, isActive) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.3.7', PRESET_VERSION = '1.81';
+const SCRIPT_VERSION = '0.3.8', PRESET_VERSION = '1.81';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -285,7 +285,7 @@ function draw() {
     <section><h3>渠道</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><h3 class="wscz-subhead">模型</h3><div class="wscz-options">${['3.1', '3.8', '4a', '4c', '4h'].map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
-    <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>针对技术问题疑难杂症</summary><details class="wscz-routing-problem" ${problemOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1. 开始</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部和顶部，尾部保持原样。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），并切换到旧版无随机数组尾部，关闭其他尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，并切换到旧版无随机数组尾部，关闭其他尾部；3.1／3.8 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button wscz-incense">🙏 朝谷歌总部上香</button><button class="wscz-help" type="button" data-help="上香彩蛋，不会修改预设条目。" aria-label="查看方案说明">?</button></div></div></div></details></details></section>
+    <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>针对技术问题疑难杂症</summary><details class="wscz-routing-problem" ${problemOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1.0破甲方案</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部和顶部，尾部保持原样。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），并切换到旧版无随机数组尾部，关闭其他尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，并切换到旧版无随机数组尾部，关闭其他尾部；3.1／3.8 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></details></section>
     <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary><p class="wscz-question">char 太白给了，怎么办？ <button class="wscz-help" type="button" data-help="重量方案使用 G4 CoT，NSFW 或 G3 CoT 下不生效。两种方案可同时开启。">?</button></p><div class="wscz-options">${btn('story', 'light', '轻量防白给方案', light)}${btn('story', 'heavy', '重量防白给方案', !!heavy)}</div></details></section>
     </div><div class="wscz-mine" ${activeTab === 'wanshi' ? 'hidden' : ''}>
       <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
@@ -370,6 +370,12 @@ async function act(group, value) {
             const [channel, model] = value.split('|');
             toastr.success(`已自动切换：${channel === 'pg' ? 'PG' : 'Vertex'} · ${model}`, '万事成真');
         }
+        else if (group === 'routing') {
+            const labels = { zero: '1.0破甲方案', '7k': '2. 塞7k垃圾小说', '10k': '3. 塞10k小说', vichaps: '4. Vichaps 传说破甲', togg: '5. Togg 破甲' };
+            toastr.success(`已应用：${labels[value] ?? '方案'}`, '万事成真');
+        }
+        else if (group === 'story')
+            toastr.success(action.enabled ? '已开启防白给方案' : '已关闭防白给方案', '万事成真');
     }
     catch (e) {
         const message = e instanceof Error ? e.message : '应用失败';
@@ -415,6 +421,7 @@ async function applySavedPlan(id) {
         replaceVariables(vars, { type: 'script' });
         draw();
         rootMessage('方案已应用');
+        toastr.success(`已应用：${plan.name}`, '万事成真');
     }
     catch (e) {
         const message = e instanceof Error ? e.message : '应用失败';
