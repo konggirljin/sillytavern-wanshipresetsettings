@@ -95,8 +95,11 @@ function applyAction(prompts, action) {
             if (value === '10k')
                 set(header('0c94c1c5-741b-486c-b448-eae4c14d5cb3'), true);
         }
-        else if (value === 'vichaps')
+        else if (value === 'vichaps') {
             set(header('33e8f3f7-ec99-42f5-ba39-5f9cbef5e3e3'), true);
+            for (const entry of catalog.tails)
+                set(entry, entry.id === '187ce72c-f684-4c4e-b238-8926ddd289ad');
+        }
         else if (value === 'togg') {
             const ids = { '4a': 'bd0d929f-c7d7-4340-bc22-b7537dc49179', '4c': '335586af-2e27-4342-80d2-5ffd492d9c4f', '4h': '5fd452e9-e4e6-45bb-9afa-70448a7be481' };
             if (!action.model)
@@ -104,6 +107,8 @@ function applyAction(prompts, action) {
             if (!ids[action.model])
                 throw Error('3.1／3.8 没有 Togg 破甲');
             set(header(ids[action.model]), true);
+            for (const entry of catalog.tails)
+                set(entry, entry.id === '187ce72c-f684-4c4e-b238-8926ddd289ad');
         }
         else
             throw Error('未知的防路由方案');
@@ -212,12 +217,41 @@ function replaceScriptContent(trees, id, content) {
     return result;
 }
 
+;// ./src/万事成真配置助手/foundation.ts
+const FOUNDATION_NAME = '万事成真 foundation';
+async function ensureFoundation(manager, setControl, isActive) {
+    if (!isActive())
+        return;
+    if (!manager || typeof manager.getPresetList !== 'function')
+        throw Error('酒馆推理格式管理器不可用');
+    const list = manager.getPresetList()?.presets;
+    if (!Array.isArray(list))
+        throw Error('无法读取推理格式列表');
+    const existing = list.find((item) => item?.name === FOUNDATION_NAME);
+    if (existing && (existing.prefix !== '<foundation>' || existing.suffix !== '</foundation>' || existing.separator !== ''))
+        throw Error('已有同名推理格式但内容不同，请手动检查');
+    if (!existing)
+        await manager.savePreset(FOUNDATION_NAME, { name: FOUNDATION_NAME, prefix: '<foundation>', suffix: '</foundation>', separator: '' });
+    if (!isActive())
+        return;
+    if (manager.getSelectedPresetName() !== FOUNDATION_NAME)
+        await manager.selectPreset(manager.findPreset(FOUNDATION_NAME));
+    if (!isActive())
+        return;
+    setControl('auto_parse', true);
+    setControl('auto_expand', false);
+    setControl('show_hidden', true);
+    setControl('add_to_prompts', false);
+    setControl('max_additions', 1);
+}
+
 ;// ./src/万事成真配置助手/index.ts
 
 
 
+
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.3.6', PRESET_VERSION = '1.81';
+const SCRIPT_VERSION = '0.3.7', PRESET_VERSION = '1.81';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -245,12 +279,13 @@ function draw() {
     const box = $(`#${rootId} .wscz-panel`);
     const recommendationOpen = box.find('.wscz-story-details').prop('open') === true;
     const routingOpen = box.find('.wscz-routing-details').prop('open') === true;
-    box.html(`<header class="wscz-head"><h2>万事成真 <button type="button" class="wscz-version wscz-update" title="检查更新">v${SCRIPT_VERSION} · 适配预设 v${PRESET_VERSION}${latest && isNewer(latest.version, SCRIPT_VERSION) ? ` · 更新 v${latest.version}（适配 ${latest.presetVersion}）` : ''}</button></h2><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
+    const problemOpen = box.find('.wscz-routing-problem').prop('open') === true;
+    box.html(`<header class="wscz-head"><h2>万事成真 <button type="button" class="wscz-version wscz-update ${latest && isNewer(latest.version, SCRIPT_VERSION) ? 'update-available' : ''}" title="检查更新">v${SCRIPT_VERSION} · 适配预设 v${PRESET_VERSION}${latest && isNewer(latest.version, SCRIPT_VERSION) ? ` · 更新 v${latest.version}（适配 ${latest.presetVersion}）` : ''}</button></h2><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
     <div class="wscz-content"><div class="wscz-message" role="status" aria-live="polite"></div><nav class="wscz-tabs"><button type="button" data-tab="wanshi" class="wscz-tab ${activeTab === 'wanshi' ? 'is-selected' : ''}">万事方案</button><button type="button" data-tab="mine" class="wscz-tab ${activeTab === 'mine' ? 'is-selected' : ''}">我的方案</button></nav><div class="wscz-main" ${activeTab === 'mine' ? 'hidden' : ''}><div class="wscz-api">API：${$('<span>').text([source, model].filter(Boolean).join(' · ') || '未读取到模型信息').html()}</div>
     <section><h3>渠道</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><h3 class="wscz-subhead">模型</h3><div class="wscz-options">${['3.1', '3.8', '4a', '4c', '4h'].map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
-    <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>针对技术问题疑难杂症</summary><div class="wscz-route"><h3>路由了，怎么办？</h3><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">0. 零破甲方案</button><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">1. 塞7k垃圾小说</button><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">2. 塞10k小说</button><div class="wscz-route-next"><small>1 和 2 也不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">3. 用 Vichaps 传说破甲词</button><button type="button" class="wscz-route-tail" data-group="routing" data-value="old-tail">可选：换用旧版无随机数组尾部</button><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">4. 用 Togg 破甲词</button><button type="button" class="wscz-route-tail" data-group="routing" data-value="old-tail">可选：换用旧版无随机数组尾部</button><div class="wscz-route-next"><small>1–4 也不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></section>
+    <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>针对技术问题疑难杂症</summary><details class="wscz-routing-problem" ${problemOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1. 开始</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部和顶部，尾部保持原样。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），并切换到旧版无随机数组尾部，关闭其他尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，并切换到旧版无随机数组尾部，关闭其他尾部；3.1／3.8 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button wscz-incense">🙏 朝谷歌总部上香</button><button class="wscz-help" type="button" data-help="上香彩蛋，不会修改预设条目。" aria-label="查看方案说明">?</button></div></div></div></details></details></section>
     <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary><p class="wscz-question">char 太白给了，怎么办？ <button class="wscz-help" type="button" data-help="重量方案使用 G4 CoT，NSFW 或 G3 CoT 下不生效。两种方案可同时开启。">?</button></p><div class="wscz-options">${btn('story', 'light', '轻量防白给方案', light)}${btn('story', 'heavy', '重量防白给方案', !!heavy)}</div></details></section>
     </div><div class="wscz-mine" ${activeTab === 'wanshi' ? 'hidden' : ''}>
       <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
@@ -455,8 +490,33 @@ async function installUpdate(manifest) {
     updateScriptTreesWith(trees => replaceScriptContent(trees, id, content), { type: matches[0] });
     toastr.success('脚本更新已提交，方案数据保留', '万事成真');
 }
+function isWanshiPreset() {
+    try {
+        const p = getPreset('in_use');
+        return p.prompts.some(x => x.id === catalog.g3cot[0].id) && p.prompts.some(x => x.id === catalog.g4cot[0].id);
+    }
+    catch {
+        return false;
+    }
+}
+async function setupFoundation() {
+    if (!isWanshiPreset())
+        return;
+    const manager = SillyTavern.getPresetManager('reasoning');
+    await ensureFoundation(manager, (name, value) => {
+        const el = $(`#reasoning_${name}`);
+        if (!el.length)
+            throw Error(`找不到推理设置：${name}`);
+        if (typeof value === 'boolean') {
+            if (el.prop('checked') !== value)
+                el.prop('checked', value).trigger('change');
+        }
+        else if (Number(el.val()) !== value)
+            el.val(value).trigger('input');
+    }, isWanshiPreset);
+}
 function init() {
-    const style = `<style id="wscz-style">#${rootId}{display:none;position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:2147483000;pointer-events:none}#${rootId}.visible{display:block}#${rootId} *{box-sizing:border-box}#${rootId} .wscz-panel{position:fixed;left:50vw;top:50dvh;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),460px);max-height:min(calc(100dvh - 24px),760px);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:var(--SmartThemeBlurTintColor,#24232a);color:var(--SmartThemeBodyColor,#eee);border:1px solid var(--SmartThemeBorderColor,#777);border-radius:12px;box-shadow:0 16px 60px #0008;font-family:inherit}#${rootId} .wscz-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid #8884;cursor:move;touch-action:none;user-select:none;flex-shrink:0}#${rootId} h2{font-size:20px;margin:0;font-weight:700}#${rootId} .wscz-close{font-size:28px;line-height:1;border:0;background:none;color:inherit;cursor:pointer}#${rootId} .wscz-content{padding:15px 22px 20px;overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}#${rootId} section{padding:15px 0;border-bottom:1px solid #8883}#${rootId} section:last-of-type{border:0}#${rootId} h3{margin:0 0 10px;font-size:15px;font-weight:700}#${rootId} .wscz-subhead{margin-top:16px}#${rootId} summary{cursor:pointer;font-weight:700;font-size:15px;line-height:1.5}#${rootId} details[open] summary{margin-bottom:12px}#${rootId} .wscz-tabs{display:flex;gap:20px;border-bottom:1px solid #8884;margin-bottom:14px}#${rootId} .wscz-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:8px 2px;cursor:pointer;font:inherit}#${rootId} .wscz-tab.is-selected{border-color:var(--SmartThemeQuoteColor,#bc9d77);font-weight:700}#${rootId} .wscz-add-row{display:flex;align-items:center;gap:8px;margin:16px 0}#${rootId} .wscz-add{border:1px solid #9998;background:transparent;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit}#${rootId} .wscz-plan{display:flex;align-items:center;gap:8px;border-bottom:1px solid #8883;padding:8px 0}#${rootId} .wscz-plan button{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit;padding:8px}#${rootId} .wscz-plan-apply:not(.wscz-plan-tick){flex:1;text-align:left;overflow-wrap:anywhere}#${rootId} .wscz-version{font-size:11px;font-weight:400;opacity:.85;background:transparent;color:inherit;border:1px solid #9998;border-radius:5px;padding:4px 7px;cursor:pointer}#${rootId} .wscz-export,#${rootId} .wscz-import{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px}#${rootId} .wscz-empty{opacity:.65;padding:14px 0}#${rootId} [hidden]{display:none!important}#${rootId} .wscz-api{font-size:12px;opacity:.7;overflow-wrap:anywhere}#${rootId} .wscz-options{display:flex;flex-wrap:wrap;gap:8px}#${rootId} .wscz-option{background:transparent;border:1px solid #9998;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px;min-height:38px}#${rootId} .wscz-option:hover{border-color:currentColor}#${rootId} .wscz-option.is-selected{background:var(--SmartThemeQuoteColor,#bc9d77);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-option:focus-visible,#${rootId} button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#${rootId} .wscz-route h3{margin:0 0 8px}#${rootId} .wscz-route-notes{font-size:12px;opacity:.8;line-height:1.6;margin-bottom:14px}#${rootId} .wscz-route-flow{display:flex;flex-direction:column;align-items:stretch}#${rootId} .wscz-route-tail{align-self:center;border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:12px;opacity:.8;cursor:pointer;padding:8px}#${rootId} .wscz-route-next{text-align:center;display:flex;flex-direction:column;line-height:1.2;padding:5px 0;opacity:.8}#${rootId} .wscz-route-next small{font-size:11px}#${rootId} .wscz-route-next span{font-size:19px}#${rootId} .wscz-incense-effect{position:fixed;left:50%;top:55%;z-index:2147483647;pointer-events:none;font-size:42px;animation:wscz-incense-rise 2s ease-out forwards}@keyframes wscz-incense-rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-100px);opacity:0}}#${rootId} .wscz-question{margin:0 0 10px;font-size:14px}#${rootId} .wscz-help{border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;border-radius:50%;width:19px;height:19px;padding:0;font-size:12px;cursor:pointer}#${rootId} .wscz-message{font-size:13px;overflow-wrap:anywhere;color:var(--SmartThemeQuoteColor,#e4bb88);overflow-wrap:anywhere}</style>`;
+    const style = `<style id="wscz-style">#${rootId}{display:none;position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:2147483000;pointer-events:none}#${rootId}.visible{display:block}#${rootId} *{box-sizing:border-box}#${rootId} .wscz-panel{position:fixed;left:50vw;top:50dvh;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),460px);max-height:min(calc(100dvh - 24px),760px);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;background:var(--SmartThemeBlurTintColor,#24232a);color:var(--SmartThemeBodyColor,#eee);border:1px solid var(--SmartThemeBorderColor,#777);border-radius:12px;box-shadow:0 16px 60px #0008;font-family:inherit}#${rootId} .wscz-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid #8884;cursor:move;touch-action:none;user-select:none;flex-shrink:0}#${rootId} h2{font-size:20px;margin:0;font-weight:700}#${rootId} .wscz-close{font-size:28px;line-height:1;border:0;background:none;color:inherit;cursor:pointer}#${rootId} .wscz-content{padding:15px 22px 20px;overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}#${rootId} section{padding:15px 0;border-bottom:1px solid #8883}#${rootId} section:last-of-type{border:0}#${rootId} h3{margin:0 0 10px;font-size:15px;font-weight:700}#${rootId} .wscz-subhead{margin-top:16px}#${rootId} summary{cursor:pointer;font-weight:700;font-size:15px;line-height:1.5}#${rootId} details[open] summary{margin-bottom:12px}#${rootId} .wscz-tabs{display:flex;gap:20px;border-bottom:1px solid #8884;margin-bottom:14px}#${rootId} .wscz-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:8px 2px;cursor:pointer;font:inherit}#${rootId} .wscz-tab.is-selected{border-color:var(--SmartThemeQuoteColor,#bc9d77);font-weight:700}#${rootId} .wscz-add-row{display:flex;align-items:center;gap:8px;margin:16px 0}#${rootId} .wscz-add{border:1px solid #9998;background:transparent;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit}#${rootId} .wscz-plan{display:flex;align-items:center;gap:8px;border-bottom:1px solid #8883;padding:8px 0}#${rootId} .wscz-plan button{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit;padding:8px}#${rootId} .wscz-plan-apply:not(.wscz-plan-tick){flex:1;text-align:left;overflow-wrap:anywhere}#${rootId} .wscz-version{font-size:11px;font-weight:400;opacity:.85;background:transparent;color:inherit;border:1px solid #9998;border-radius:5px;padding:4px 7px;cursor:pointer}#${rootId} .wscz-update.update-available{background:var(--SmartThemeQuoteColor,#d8b27b);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-export,#${rootId} .wscz-import{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px}#${rootId} .wscz-empty{opacity:.65;padding:14px 0}#${rootId} [hidden]{display:none!important}#${rootId} .wscz-api{font-size:12px;opacity:.7;overflow-wrap:anywhere}#${rootId} .wscz-options{display:flex;flex-wrap:wrap;gap:8px}#${rootId} .wscz-option{background:transparent;border:1px solid #9998;color:inherit;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px;min-height:38px}#${rootId} .wscz-option:hover{border-color:currentColor}#${rootId} .wscz-option.is-selected{background:var(--SmartThemeQuoteColor,#bc9d77);color:#171717;border-color:transparent;font-weight:700}#${rootId} .wscz-option:focus-visible,#${rootId} button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#${rootId} .wscz-routing-problem>summary{color:var(--SmartThemeQuoteColor,inherit)}#${rootId} .wscz-route-item{display:flex;align-items:center;gap:8px}#${rootId} .wscz-route-item .wscz-route-button{flex:1}#${rootId} .wscz-route h3{margin:0 0 8px}#${rootId} .wscz-route-notes{font-size:12px;opacity:.8;line-height:1.6;margin-bottom:14px}#${rootId} .wscz-route-flow{display:flex;flex-direction:column;align-items:stretch}#${rootId} .wscz-inline-help{font-size:12px;line-height:1.5;padding:8px 10px;color:var(--SmartThemeQuoteColor,inherit)}#${rootId} .wscz-route-tail{align-self:center;border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;font-size:12px;opacity:.8;cursor:pointer;padding:8px}#${rootId} .wscz-route-next{text-align:center;display:flex;flex-direction:column;line-height:1.2;padding:5px 0;opacity:.8}#${rootId} .wscz-route-next small{font-size:11px}#${rootId} .wscz-route-next span{font-size:19px}#${rootId} .wscz-incense-effect{position:fixed;left:50%;top:55%;z-index:2147483647;pointer-events:none;font-size:42px;animation:wscz-incense-rise 2s ease-out forwards}@keyframes wscz-incense-rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-100px);opacity:0}}#${rootId} .wscz-question{margin:0 0 10px;font-size:14px}#${rootId} .wscz-help{border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;border-radius:50%;width:19px;height:19px;padding:0;font-size:12px;cursor:pointer}#${rootId} .wscz-message{font-size:13px;overflow-wrap:anywhere;color:var(--SmartThemeQuoteColor,#e4bb88);overflow-wrap:anywhere}</style>`;
     $('head').append(style);
     $('body').append(`<div id="${rootId}"><div class="wscz-panel" role="dialog" aria-label="万事成真配置"></div></div>`);
     const entry = $('<div class="list-group-item flex-container flexGap5 interactable" id="wscz-entry"><i class="fa-solid fa-wand-magic-sparkles"></i><span>万事成真</span></div>');
@@ -510,6 +570,25 @@ function init() {
         scheduleCheck();
         return;
     } checkApi(); }, 300); };
+    let foundationTimer, foundationBusy = false;
+    const scheduleFoundation = () => { if (foundationTimer)
+        clearTimeout(foundationTimer); foundationTimer = setTimeout(async () => { if (foundationBusy) {
+        scheduleFoundation();
+        return;
+    } foundationBusy = true; try {
+        await setupFoundation();
+    }
+    catch (e) {
+        console.error('[万事成真] 推理格式设置失败', e);
+        toastr.warning(e instanceof Error ? e.message : '无法设置推理格式', '万事成真');
+    }
+    finally {
+        foundationBusy = false;
+    } }, 500); };
+    const foundationListeners = [tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleFoundation));
+    scheduleFoundation();
+    $(window).on('pagehide', () => { if (foundationTimer)
+        clearTimeout(foundationTimer); foundationListeners.forEach(listener => listener.stop()); });
     const listeners = [tavern_events.CHATCOMPLETION_SOURCE_CHANGED, tavern_events.CHATCOMPLETION_MODEL_CHANGED, tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleCheck));
     scheduleCheck();
     $(window).on('pagehide', () => { if (pendingCheck)
@@ -609,9 +688,16 @@ function init() {
         return; storePlans(name, plans.filter(p => p.id !== id)); draw(); root.find('.wscz-message').text('方案已删除'); });
     root.on('click', '.wscz-plan-apply', function () { const id = String($(this).attr('data-plan-id')); void applySavedPlan(id); });
     root.on('click', '.wscz-incense', () => { const effect = $('<div class="wscz-incense-effect" aria-hidden="true">🪔🙏</div>').appendTo(root.find('.wscz-panel')); setTimeout(() => effect.remove(), 2000); toastr.info('别的也没什么可求，只求不再路由，让我能安安稳稳玩airp，那便是天大的福气'); });
-    root.on('click', '.wscz-route-tail', function () { void act('routing', 'old-tail'); });
-    root.on('click', '.wscz-option', function () { void act(String($(this).data('group')), String($(this).data('value'))); });
-    root.on('click', '.wscz-help', function () { const msg = String($(this).data('help')); const area = root.find('.wscz-message'); area.text(area.text() === msg ? '' : msg); });
+    root.on('click', '.wscz-option[data-group]', function () { void act(String($(this).data('group')), String($(this).data('value'))); });
+    root.on('click', '.wscz-help', function () { const msg = String($(this).data('help')); const row = $(this).closest('.wscz-route-item'); if (row.length) {
+        const old = row.next('.wscz-inline-help');
+        if (old.length) {
+            old.remove();
+            return;
+        }
+        row.after($('<div class="wscz-inline-help"></div>').text(msg));
+        return;
+    } const area = root.find('.wscz-message'); area.text(area.text() === msg ? '' : msg); });
     $(window).on('pagehide', () => { $('#wscz-entry,#wscz-style').remove(); root.remove(); });
 }
 $(() => { errorCatched(init)(); });
