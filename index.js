@@ -26,7 +26,14 @@ function applyAction(prompts, action) {
         if (!nsfw)
             group(['3.1', '3.8'].includes(model) ? 'g3cot' : 'g4cot', 'default');
     };
-    if (action.kind === 'special') {
+    if (action.kind === 'initial') {
+        const copy = prompts.map(p => ({ ...p })), channel = action.channel || 'pg', model = action.model || '4a';
+        const ids = [...applyAction(copy, { kind: 'channel', value: channel, model }), ...applyAction(copy, { kind: 'model', value: model, channel, nsfw: false }), ...applyAction(copy, { kind: 'language', value: 'simplified' })];
+        for (let i = 0; i < prompts.length; i++)
+            prompts[i].enabled = copy[i].enabled;
+        return [...new Set(ids)];
+    }
+    else if (action.kind === 'special') {
         const value = String(action.value);
         if (value.startsWith('reset')) {
             const model = action.model ?? '';
@@ -500,7 +507,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.4.4', PRESET_VERSION = '1.81';
+const SCRIPT_VERSION = '0.4.5', PRESET_VERSION = '1.81';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -605,6 +612,11 @@ async function act(group, value, cancel = false) {
             const info = apiInfo();
             action.model = detectApi(info.source, info.model)?.model ?? state.model;
         }
+        if (group === 'initial') {
+            const info = apiInfo(), detected = detectApi(info.source, info.model);
+            action.channel = detected?.channel ?? 'pg';
+            action.model = detected?.model ?? '4a';
+        }
         if (group === 'nsfw')
             action.value = value === 'on';
         if (group === 'dialogue') {
@@ -663,6 +675,12 @@ async function act(group, value, cancel = false) {
             if (groupIds.some(id => !findGroup(id).length || findGroup(id).hasClass('bai-bai-preset-group-powered-off')))
                 throw Error('条目已更新，但柏宝箱分组未能开启，请手动检查分组供电');
         }
+        if (group === 'initial') {
+            state.channel = action.channel;
+            state.model = action.model;
+            state.nsfw = false;
+            state.heavy = false;
+        }
         if (group === 'special') {
             state.nsfw = false;
             if (value.startsWith('reset'))
@@ -690,6 +708,8 @@ async function act(group, value, cancel = false) {
         saveState(name, state);
         draw();
         $(`#${rootId} .wscz-message`).text(cancel ? '已取消' : '已应用');
+        if (group === 'initial')
+            toastr.success(`已应用初始配置：${action.channel === 'pg' ? 'PG' : 'Vertex'} · ${action.model} · 简中`, '万事成真');
         if (group === 'auto') {
             const [channel, model] = value.split('|');
             toastr.success(`已自动切换：${channel === 'pg' ? 'PG' : 'Vertex'} · ${model}`, '万事成真');
@@ -708,12 +728,13 @@ async function act(group, value, cancel = false) {
             const message = $(`#${rootId} [data-group="recommendation"][data-value="${value}"]`).first().text();
             toastr.success(`${cancel ? '已取消' : '已应用'}：${message}`, '万事成真');
         }
+        return true;
     }
     catch (e) {
         const message = e instanceof Error ? e.message : '应用失败';
         console.error('[万事成真]', e);
         $(`#${rootId} .wscz-message`).text(message);
-        if (group === 'auto')
+        if (group === 'auto' || group === 'initial')
             toastr.error(message, '万事成真：自动切换失败');
         else if (group === 'recommendation' || group === 'special')
             toastr.error(message, '万事成真：方案未应用');
@@ -884,7 +905,7 @@ function init() {
         console.error('[万事成真]', e);
     } });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.4.4');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.4.5');
     let lastApiKey = '';
     const checkApi = () => {
         try {
@@ -914,10 +935,26 @@ function init() {
     };
     let pendingCheck;
     const scheduleCheck = () => { if (pendingCheck)
-        clearTimeout(pendingCheck); pendingCheck = setTimeout(() => { if (busy) {
+        clearTimeout(pendingCheck); pendingCheck = setTimeout(async () => { if (busy) {
         scheduleCheck();
         return;
-    } checkApi(); }, 300); };
+    } try {
+        const vars = getVariables({ type: 'script' });
+        if (vars.wanshiInitialSetup === true && isWanshiPreset()) {
+            const ok = await act('initial', '');
+            if (ok) {
+                const latestVars = getVariables({ type: 'script' });
+                delete latestVars.wanshiInitialSetup;
+                replaceVariables(latestVars, { type: 'script' });
+            }
+            else
+                return;
+        }
+        checkApi();
+    }
+    catch (e) {
+        console.warn('[万事成真] 初始化失败', e);
+    } }, 300); };
     let foundationTimer, foundationBusy = false;
     const scheduleFoundation = () => { if (foundationTimer)
         clearTimeout(foundationTimer); foundationTimer = setTimeout(async () => { if (foundationBusy) {
