@@ -26,7 +26,35 @@ function applyAction(prompts, action) {
         if (!nsfw)
             group(['3.1', '3.8'].includes(model) ? 'g3cot' : 'g4cot', 'default');
     };
-    if (action.kind === 'auto') {
+    if (action.kind === 'special') {
+        const value = String(action.value);
+        if (value.startsWith('reset')) {
+            const model = action.model ?? '';
+            const permitted = value === 'reset4' ? ['4a', '4c'] : value === 'reset4h' ? ['4h'] : value === 'reset3' ? ['3.1', '3.8'] : [];
+            if (!permitted.length)
+                throw Error('未知默认配置');
+            // 不同模型经用户确认后也能应用；尾部仍跟随实际模型，不猜测分组内型号。
+            const chosen = permitted.includes(model) ? model : permitted[0];
+            return applyAction(prompts, { kind: 'model', value: chosen, channel: permitted.includes(model) ? action.channel : undefined, nsfw: false });
+        }
+        const ids = { summary: '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', entity: '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', persona: 'af5e6a54-2794-4806-9a55-19ae47ea480e' };
+        if (!ids[value])
+            throw Error('未知特殊需求');
+        for (const name of ['g3cot', 'g4cot', 'nsfw', 'othercot']) {
+            group(name, false);
+            const entries = catalog[name], start = prompts.findIndex(p => p.id === entries[0].id), end = prompts.findIndex(p => p.id === entries[entries.length - 1].id);
+            if (start >= 0 && end > start)
+                for (const p of prompts.slice(start, end + 1))
+                    edits.set(p.id, { entry: { id: p.id, name: p.name }, value: false });
+        }
+        for (const id of [catalog.othercot[0].id, catalog.othercot[1].id, catalog.othercot[catalog.othercot.length - 1].id, ids[value]]) {
+            const entry = catalog.othercot.find(e => e.id === id);
+            if (!entry)
+                throw Error('特殊需求条目未配置');
+            set(entry, true);
+        }
+    }
+    else if (action.kind === 'auto') {
         const [channel, model] = String(action.value).split('|');
         const copy = prompts.map(p => ({ ...p }));
         const a = applyAction(copy, { kind: 'channel', value: channel, model });
@@ -457,7 +485,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.4.2', PRESET_VERSION = '1.81';
+const SCRIPT_VERSION = '0.4.3', PRESET_VERSION = '1.81';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -513,9 +541,10 @@ function draw() {
     const routingOpen = box.find('.wscz-routing-details').prop('open') === true;
     box.html(`<header class="wscz-head"><h2>万事成真 <button type="button" class="wscz-version wscz-update ${latest && isNewer(latest.version, SCRIPT_VERSION) ? 'update-available' : ''}" title="检查更新">v${SCRIPT_VERSION} · 适配预设 v${PRESET_VERSION}${latest && isNewer(latest.version, SCRIPT_VERSION) ? ` · 更新 v${latest.version}（适配 ${latest.presetVersion}）` : ''}</button></h2><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
     <div class="wscz-content"><div class="wscz-message" role="status" aria-live="polite"></div><nav class="wscz-tabs"><button type="button" data-tab="wanshi" class="wscz-tab ${activeTab === 'wanshi' ? 'is-selected' : ''}">万事方案</button><button type="button" data-tab="mine" class="wscz-tab ${activeTab === 'mine' ? 'is-selected' : ''}">我的方案</button><button type="button" data-tab="advanced" class="wscz-tab ${activeTab === 'advanced' ? 'is-selected' : ''}">高级设置</button></nav><div class="wscz-main" ${activeTab !== 'wanshi' ? 'hidden' : ''}><div class="wscz-api">API：${$('<span>').text([source, model].filter(Boolean).join(' · ') || '未读取到模型信息').html()}</div>
-    <section><h3>渠道</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><h3 class="wscz-subhead">模型</h3><div class="wscz-options">${['3.1', '3.8', '4a', '4c', '4h'].map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
+    <section><h3>渠道和模型</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><div class="wscz-options wscz-subhead">${['3.1', '3.8', '4a', '4c', '4h'].map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
+    <section><h3>特殊需求</h3><div class="wscz-rec-list">${[['summary', '我要大总结', '大总结专用，关其他'], ['entity', '召唤本体聊天', '召唤模型本體专用，关其他'], ['persona', '帮你写 user 人设', '写user设定专用，关其他']].map(([key, label, entry]) => `<div class="wscz-rec-item">${btn('special', key, label, isOn(effective, { 'summary': '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', 'entity': '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', 'persona': 'af5e6a54-2794-4806-9a55-19ae47ea480e' }[key]))}<button type="button" class="wscz-help" data-help="关闭其他 CoT，开启其他思考前后标记、其他思考打开和「${entry}」。">?</button></div>`).join('')}${[['reset4', '回到 4a／4c 推剧情默认配置'], ['reset4h', '回到 4h 推剧情默认配置'], ['reset3', '回到 3.1／3.8 推剧情默认配置']].map(([key, label]) => `<div class="wscz-rec-item">${btn('special', key, label, false)}<button type="button" class="wscz-help" data-help="退出特殊思考与 NSFW，恢复当前对应模型的最高原则与默认剧情 CoT。">?</button></div>`).join('')}</div></section>
     <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1. 零破甲方案</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部和顶部，尾部保持原样。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），并切换到旧版无随机数组尾部，关闭其他尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，并切换到旧版无随机数组尾部，关闭其他尾部；3.1／3.8 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></section>
     <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary>
       <div class="wscz-rec-section"><h3>我在玩……</h3><div class="wscz-rec-list">${['multi', 'real', 'main', 'secret', 'fan'].map(k => recButton(k, match(k))).join('')}</div></div>
@@ -543,7 +572,24 @@ async function act(group, value, cancel = false) {
         const nsfwGroup = nsfwId && groupMeta?.prompts?.[nsfwId]?.groupId;
         const nsfwGroupOff = nsfwGroup && groupMeta?.groups?.some((g) => g.id === nsfwGroup && g.enabled === false);
         const inferredNsfw = !!nsfwId && isOn(current.prompts, nsfwId) && !nsfwGroupOff;
+        if (group === 'special' && value.startsWith('reset')) {
+            const allowed = { reset4: ['4a', '4c'], reset4h: ['4h'], reset3: ['3.1', '3.8'] };
+            const labels = { reset4: '4a／4c', reset4h: '4h', reset3: '3.1／3.8' };
+            const api = apiInfo(), detected = detectApi(api.source, api.model)?.model;
+            const currentModel = detected ?? state.model;
+            if (!allowed[value])
+                throw Error('未知默认配置');
+            if (!currentModel || !allowed[value].includes(currentModel)) {
+                const text = detected ? `侦察到当前模型是 ${detected}` : api.model ? `侦察到当前模型是 ${api.model}` : currentModel ? `当前选择的模型是 ${currentModel}` : '未能侦察到当前模型';
+                if (!window.parent.confirm(`${text}。\n确定要使用 ${labels[value]} 推剧情默认配置吗？`))
+                    return;
+            }
+        }
         const action = { kind: group, value, model: state.model, channel: state.channel, nsfw: state.nsfw ?? inferredNsfw };
+        if (group === 'special' && value.startsWith('reset')) {
+            const info = apiInfo();
+            action.model = detectApi(info.source, info.model)?.model ?? state.model;
+        }
         if (group === 'nsfw')
             action.value = value === 'on';
         if (group === 'dialogue') {
@@ -570,6 +616,8 @@ async function act(group, value, cancel = false) {
             return cancelRecommendation(p, value, state.model ?? '', action.nsfw, protectIce);
         };
         const needed = applyCurrent(preview);
+        if (group === 'recommendation' && !cancel && catalog.othercot.slice(3, 6).some(e => isOn(current.prompts, e.id)) && needed.some(id => [...catalog.g3cot, ...catalog.g4cot].some(e => e.id === id)))
+            throw Error('请先回到推剧情默认配置，再使用需要普通 CoT 的方案');
         if ((group === 'model' || group === 'nsfw' || group === 'auto') && !(group === 'nsfw' ? action.value : action.nsfw)) {
             const chosen = group === 'model' ? value : group === 'auto' ? value.split('|')[1] : state.model;
             if (chosen && !['3.1', '3.8'].includes(chosen) && (state.heavy ?? isOn(current.prompts, catalog.story[1].id)))
@@ -600,6 +648,11 @@ async function act(group, value, cancel = false) {
             if (groupIds.some(id => !findGroup(id).length || findGroup(id).hasClass('bai-bai-preset-group-powered-off')))
                 throw Error('条目已更新，但柏宝箱分组未能开启，请手动检查分组供电');
         }
+        if (group === 'special') {
+            state.nsfw = false;
+            if (value.startsWith('reset'))
+                state.heavy = false;
+        }
         if (group === 'channel')
             state.channel = value;
         if (group === 'model')
@@ -626,6 +679,10 @@ async function act(group, value, cancel = false) {
             const [channel, model] = value.split('|');
             toastr.success(`已自动切换：${channel === 'pg' ? 'PG' : 'Vertex'} · ${model}`, '万事成真');
         }
+        else if (group === 'special') {
+            const message = $(`#${rootId} [data-group="special"][data-value="${value}"]`).first().text();
+            toastr.success(`已应用：${message}`, '万事成真');
+        }
         else if (group === 'routing') {
             const labels = { zero: '1. 零破甲方案', '7k': '2. 塞7k垃圾小说', '10k': '3. 塞10k小说', vichaps: '4. Vichaps 传说破甲', togg: '5. Togg 破甲' };
             toastr.success(`已应用：${labels[value] ?? '方案'}`, '万事成真');
@@ -643,7 +700,7 @@ async function act(group, value, cancel = false) {
         $(`#${rootId} .wscz-message`).text(message);
         if (group === 'auto')
             toastr.error(message, '万事成真：自动切换失败');
-        else if (group === 'recommendation')
+        else if (group === 'recommendation' || group === 'special')
             toastr.error(message, '万事成真：方案未应用');
     }
     finally {
@@ -812,7 +869,7 @@ function init() {
         console.error('[万事成真]', e);
     } });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.4.2');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.4.3');
     let lastApiKey = '';
     const checkApi = () => {
         try {
