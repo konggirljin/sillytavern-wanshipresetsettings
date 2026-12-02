@@ -526,7 +526,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.3', PRESET_VERSION = '1.82';
+const SCRIPT_VERSION = '0.5.4', PRESET_VERSION = '1.81-1.82';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -935,7 +935,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.3');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.4');
     let lastApiKey = '';
     const checkApi = () => {
         try {
