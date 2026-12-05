@@ -290,6 +290,17 @@ function replaceScriptContent(trees, id, content) {
         throw Error('无法唯一定位当前脚本，未更新');
     return result;
 }
+function createUpdateChecker(load, now = Date.now, ttl = 300000) {
+    let cached = null, checkedAt = 0, pending = null;
+    return (force = false) => {
+        if (pending)
+            return pending;
+        if (!force && cached && now() - checkedAt < ttl)
+            return Promise.resolve(cached);
+        pending = Promise.resolve().then(load).then(raw => { const value = parseManifest(raw); cached = value; checkedAt = now(); return value; }).finally(() => { pending = null; });
+        return pending;
+    };
+}
 
 ;// ./src/万事成真配置助手/foundation.ts
 const FOUNDATION_NAME = '万事成真 foundation';
@@ -534,11 +545,12 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.7', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.8', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
-let updateChecking = false;
+const fetchUpdate = createUpdateChecker(async () => { const response = await fetch(`${RELEASE_BASE}latest.json`, { cache: 'no-store' }); if (!response.ok)
+    throw Error('无法获取版本信息'); return response.json(); });
 let busy = false;
 let activeTab = 'wanshi';
 function foundationEnabled() { return getVariables({ type: 'script' }).foundationAuto !== false; }
@@ -825,16 +837,10 @@ async function applySavedPlan(id) {
 }
 function rootMessage(message) { $(`#${rootId} .wscz-message`).text(message); }
 async function checkUpdate(interactive) {
-    if (updateChecking)
-        return;
-    updateChecking = true;
     try {
-        const response = await fetch(`${RELEASE_BASE}latest.json`, { cache: 'no-store' });
-        if (!response.ok)
-            throw Error('无法获取版本信息');
-        latest = parseManifest(await response.json());
+        latest = await fetchUpdate(interactive);
         updateChecked = true;
-        if ($(`#${rootId} .wscz-panel`).length)
+        if ($(`#${rootId}.visible .wscz-panel`).length)
             draw();
         if (interactive) {
             const message = isNewer(latest.version, SCRIPT_VERSION) ? `万事成真配置助手 v${latest.version}\n适配预设：${latest.presetVersion}\n\n是否更新？你的方案会保留。` : `万事成真配置助手 v${SCRIPT_VERSION}\n适配预设：v${PRESET_VERSION}\n\n最新脚本：v${latest.version}\n适配预设：v${latest.presetVersion}`;
@@ -845,14 +851,13 @@ async function checkUpdate(interactive) {
             else
                 window.parent.alert(message);
         }
+        return latest;
     }
     catch (e) {
         console.warn('[万事成真] 版本检查失败', e);
         if (interactive)
             window.parent.alert(`万事成真配置助手 v${SCRIPT_VERSION}\n适配预设：v${PRESET_VERSION}\n\n暂时无法检查更新，请稍后重试。`);
-    }
-    finally {
-        updateChecking = false;
+        return null;
     }
 }
 async function installUpdate(manifest) {
@@ -944,7 +949,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.7');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.8');
     let lastApiKey = '';
     const checkApi = () => {
         try {
@@ -1009,6 +1014,30 @@ function init() {
     finally {
         foundationBusy = false;
     } }, 500); };
+    let updateTimer, updateGeneration = 0, activeUpdatePreset = '';
+    const scheduleUpdateNotice = () => {
+        if (updateTimer)
+            clearTimeout(updateTimer);
+        updateTimer = setTimeout(async () => {
+            const name = getLoadedPresetName();
+            if (!isWanshiPreset()) {
+                activeUpdatePreset = '';
+                updateGeneration++;
+                return;
+            }
+            if (activeUpdatePreset === name)
+                return;
+            activeUpdatePreset = name;
+            const generation = ++updateGeneration;
+            const version = await checkUpdate(false);
+            if (version && generation === updateGeneration && getLoadedPresetName() === name && isWanshiPreset() && isNewer(version.version, SCRIPT_VERSION))
+                toastr.info(`脚本有新版本 v${version.version}（适配预设 ${version.presetVersion}），打开万事成真并点击版本号即可选择更新。`, '万事成真');
+        }, 500);
+    };
+    const updateListeners = [tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleUpdateNotice));
+    scheduleUpdateNotice();
+    $(window).on('pagehide', () => { if (updateTimer)
+        clearTimeout(updateTimer); updateGeneration++; updateListeners.forEach(listener => listener.stop()); });
     const foundationListeners = [tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleFoundation));
     scheduleFoundation();
     $(window).on('pagehide', () => { if (foundationTimer)
