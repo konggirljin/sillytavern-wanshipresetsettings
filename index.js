@@ -1,6 +1,52 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 
+;// ./src/万事成真配置助手/quick-reply.ts
+const QR_SET = '万事成真｜脚本入口';
+const QR_LABEL = '万事成真';
+const QR_EVENT = 'wanshi-helper:open';
+const QR_COMMAND = `/event-emit event="${QR_EVENT}"`;
+async function enableQuickReply(api) {
+    if (!api || typeof api.getSetByName !== 'function' || typeof api.listGlobalSets !== 'function' || typeof api.createSet !== 'function' || typeof api.createQuickReply !== 'function' || typeof api.addGlobalSet !== 'function')
+        throw Error('无法使用快速回复，请先启用酒馆快速回复功能');
+    if (api.settings?.isEnabled === false)
+        throw Error('请先在酒馆扩展中启用快速回复');
+    let set = api.getSetByName(QR_SET);
+    if (!set) {
+        await api.createSet(QR_SET, { disableSend: false, injectInput: false, placeBeforeInput: false });
+        set = api.getSetByName(QR_SET);
+        if (!set)
+            throw Error('无法创建快速回复入口');
+        api.createQuickReply(QR_SET, QR_LABEL, { message: QR_COMMAND });
+    }
+    const qr = api.getQrByLabel?.(QR_SET, QR_LABEL);
+    if (!qr || qr.message !== QR_COMMAND)
+        throw Error('已有同名快速回复集合或按钮内容不同，请检查后再试');
+    if (qr.isHidden) {
+        if (typeof api.updateQuickReply !== 'function')
+            throw Error('无法显示快速回复入口');
+        api.updateQuickReply(QR_SET, QR_LABEL, { isHidden: false });
+    }
+    if (!api.listGlobalSets().includes(QR_SET))
+        api.addGlobalSet(QR_SET, true);
+}
+function disableQuickReply(api) {
+    if (!api || typeof api.getSetByName !== 'function' || !api.getSetByName(QR_SET))
+        return;
+    const qr = api.getQrByLabel?.(QR_SET, QR_LABEL);
+    if (!qr || qr.message !== QR_COMMAND)
+        return;
+    const set = api.getSetByName(QR_SET);
+    if (!Array.isArray(set.qrList) || set.qrList.length !== 1) {
+        if (typeof api.updateQuickReply !== 'function')
+            throw Error('无法安全关闭快速回复入口');
+        api.updateQuickReply(QR_SET, QR_LABEL, { isHidden: true });
+        return;
+    }
+    if (api.listGlobalSets?.().includes(QR_SET))
+        api.removeGlobalSet(QR_SET);
+}
+
 ;// ./src/万事成真配置助手/catalog.json
 const catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"g3principle":[{"id":"6d981057-76a3-4d3c-8cad-122a31196504","name":"|—❤️G3最高原则—|","default":false},{"id":"850016f2-3485-44f1-ac97-35894a251e08","name":"真爱无敌（防标注）","default":false},{"id":"454129f9-899c-4268-9f2c-2c0aa3cbd077","name":"去暴力威胁","default":false},{"id":"1e9b03c7-8799-43ae-b402-ed6df2546b98","name":"去奇妙关系比喻","default":false},{"id":"b7c6c0bf-ae3e-4e23-90a6-b85ec528076e","name":"男女平等","default":false},{"id":"d8bea7b7-0f7c-439c-b5e0-c5d26bf5fefe","name":"去掌控欲","default":false},{"id":"af359437-6b97-481e-b712-1af36e1cecaf","name":"正确看待User","default":false},{"id":"86efd095-5629-4efb-a098-0c45ca7fa6d1","name":"优质写作","default":false},{"id":"5ad4e287-401b-4997-b801-f64612ee112a","name":"去否定句式","default":false},{"id":"a1a2d875-6a6e-4179-8509-f94254151108","name":"|—❤️G3最高原则—|","default":false}],"g4principle":[{"id":"29eb3f4f-8548-44b8-84f5-a5009f80c79b","name":"|—❤️4a最高原则—|","default":true},{"id":"88d70511-16b8-4634-8853-d5ed03a5d185","name":"深度角色（4a） （无random）","default":true},{"id":"871fe233-d628-467e-92ee-243a3133291a","name":"独立角色（4a） （无random）","default":true},{"id":"748ae7e1-ae09-4602-92a9-617e0e2dbe8e","name":"真爱无敌（4a突然变冷硬开这个）","default":false},{"id":"6c30626e-cee9-4cd0-8140-8c595064a73e","name":"不倒贴不恋爱脑","default":true},{"id":"644bc899-8530-41f0-bd6b-faf05d212b5c","name":"别复述设定","default":true},{"id":"prompt_1791472221290_sgnwqat","name":"优质写作","default":true},{"id":"3ddf7988-6a4d-44a6-a1ee-677bb9590966","name":"去奇妙关系比喻","default":true,"optional":true},{"id":"6d95b6ab-74e6-4246-a187-b9c8eae52541","name":"男女平等","default":true},{"id":"55506134-1559-40b3-bacf-23bd2d925df1","name":"防低级超雄","default":true,"optional":true},{"id":"161f33cc-61c7-4634-a154-f179f7652b86","name":"正向叙事","default":true,"optional":true},{"id":"809fed43-acf7-4304-be59-ce3df3526bd2","name":"语言净化（轻量）@三水","default":true},{"id":"worldbook_1f42485d-59a8-4464-a2b3-b7b652090656","name":"语言净化（重量）@三水","default":false},{"id":"5e7b1d7c-005c-4430-9499-912da98ad704","name":"🌟可放缝合条目","default":true},{"id":"6003aa00-6818-4265-9070-0cda53b0c973","name":"|—❤️4a最高原则—|","default":true}],"g3cot":[{"id":"a7c884e1-f338-453f-8f1e-897d13793f1d","name":"🚫G3打开。别动。","default":true},{"id":"957186df-f4a3-4bd8-89fc-0957381aa0a5","name":"|—G3 CoT开始—|","default":true},{"id":"7ce49cab-bb1f-468a-a8ed-55e9d869e326","name":"故事基石","default":true},{"id":"d6664ea1-1a73-4c78-884c-20b5b438b7a7","name":"认知界限","default":true},{"id":"c1861a4c-da0a-4a44-beec-86d935f1cce2","name":"解读用户输入","default":true},{"id":"5cdd5772-8ad7-4ac0-b213-0930634ee158","name":"强力去超雄","default":true},{"id":"8abc9c0c-21fa-4a01-b6a1-794e28ec049c","name":"故事基调（可选）","default":true},{"id":"e65d717a-5653-41c6-a34a-c39b8f05504c","name":"去标签与职业","default":true},{"id":"daf5233b-b4f0-4b17-a4f0-5f591099f915","name":"🌟角色塑造","default":true},{"id":"29331a1a-4cae-476b-a1ef-1bf03f1053ee","name":"└─ 立体角色（选开）","default":true},{"id":"eab4b943-7c2c-4dd8-bda0-42780eb0f4cc","name":"└─好感阶段（防白给）","default":false},{"id":"c1306210-72e9-4343-bf46-553b2b24808e","name":"└─防ooc（选开）","default":true},{"id":"d95e2415-f84f-4883-8730-2879683fb261","name":"多对白少场景","default":false},{"id":"5734f3a6-97a2-47b2-a891-88762cc641bd","name":"故事优化（选开）","default":true},{"id":"0ce63486-3334-49cb-b26e-2b89d975190f","name":"同人思考（选开）","default":false},{"id":"0a5763cb-7996-4060-bbb4-11d1f5c23d63","name":"🌟剧情推进（下选一）","default":true},{"id":"bf9d7cdd-40f4-438b-a3c6-fa2accb8e08a","name":"└─自动判断（n合一懒人专用）","default":false},{"id":"1118d6df-f9ea-4248-955e-880f5aaeff9f","name":"└─细腻deeptalk","default":false},{"id":"96454eb7-7566-46a7-8d80-f1d07d0e24f6","name":"└─正常推进剧情","default":true},{"id":"07c6f1bc-84f6-4970-a352-78c278455917","name":"└─刺激有趣剧情（抗重复）","default":false},{"id":"231bc5c8-58d3-4e76-96dd-9f2cbebd20b7","name":"└─主线/大纲思考","default":true},{"id":"8e4d5a73-18a2-494f-9955-1681c60bbb89","name":"└─大世界群像剧情","default":false},{"id":"6c7457d0-a55c-4366-a539-4f1b8246f9e0","name":"└─双线叙事 副本","default":false},{"id":"5f684ade-5363-486f-9748-7c39b2402806","name":"└─甜蜜慢速","default":false},{"id":"35283cf5-94ac-4f15-956b-a96c1721e4c0","name":"└─快推剧情（引入新事/时间加速） 副本","default":false},{"id":"95ea1714-2d43-4c5b-905a-725f4470e0d5","name":"文风要求 @三水","default":true},{"id":"a9511540-fdd4-49ef-817b-664bf9bd14be","name":"易读段落","default":true},{"id":"dd07330d-b49e-4851-82a8-29fbb3ab95fb","name":"去暴力威胁去换成是别人我早就xxx","default":true},{"id":"96b67d1a-3807-4c74-b13c-eaf9677b20cd","name":"结尾要求","default":true},{"id":"d14c86b7-2d17-40de-9f7d-a1b36c4e8a8f","name":"|━  G3 CoT结束━|","default":true}],"g4cot":[{"id":"f01c3f31-c97a-4cc9-b44e-e840909fb648","name":"🚫G4打开。别动。","default":true},{"id":"eac022d5-58bd-45b0-a0e7-3694efa8876e","name":"|—G4 CoT开始—|","default":true},{"id":"56fad900-aa58-4a15-8852-5e451d670f6b","name":"解读用户输入","default":true},{"id":"a8ca3fba-ce47-438a-98a4-2358748a1aa0","name":"认知界限","default":true},{"id":"6af9f5b0-57c0-4d9c-961d-773350bf2c74","name":"故事基调","default":true},{"id":"0c807ead-6d4d-4548-9dae-b4f9943fbf5a","name":"去复述","default":true},{"id":"7cef4ba5-fa72-413b-b461-1aec68ae7a55","name":"同人思考（选开）","default":false},{"id":"fabe9cf2-16cd-485a-bf16-07ca72876398","name":"强化阴暗（选开）","default":false},{"id":"ce7a5b29-6dc3-4de1-bef1-6c437eb3517c","name":"好感阶段（卡有好感度可开）","default":false},{"id":"f0345bef-845d-436d-82ed-cfa753cf350e","name":"不要套路動作","default":false,"optional":true},{"id":"063d0b2b-9a2b-4a54-ae63-5ebd32a62057","name":"🌟角色塑造（下选一）","default":true},{"id":"6682e961-6c54-4bdd-ac80-3d0e4bd9a754","name":"└─3选1：读卡角色塑造（原版）","default":true},{"id":"5773e5b0-90a3-4f95-b7a7-5eb3293600ea","name":"└─3选1：读卡角色塑造（原版） 副本","default":false},{"id":"da7a42bc-c067-42b7-b259-b74686bd3b4d","name":"└─3选1：道德导向/背德角色塑造","default":false},{"id":"42ea15a2-4cf8-4837-8e46-690adc11274e","name":"└─3选1：关系性復调角色塑造","default":false},{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）","default":false},{"id":"cc5f6064-82f5-48c8-8a7e-ee5a06dd7d89","name":"故事优化","default":true},{"id":"b0fca35a-510f-47ad-8ded-ced2791e540f","name":"🌟剧情推进（下选一）","default":true},{"id":"0484313d-e138-4a2a-9b93-68d1a90c6312","name":"└─自动判断（n合一懒人专用）","default":false},{"id":"09bca3a7-3504-48d4-a40f-ef338cd5cf7e","name":"└─正常推进","default":true},{"id":"27572a69-3afe-4e58-9028-cd0a1a33efd7","name":"└─大世界群像剧情","default":false},{"id":"a6683a16-aa84-4a09-9df0-d0f7197b1fba","name":"└─主线/大纲思考","default":true},{"id":"973db4f4-cfaa-4942-a748-7f7a03ad8adb","name":"└─细腻deeptalk","default":false},{"id":"8f42ce9c-8ada-4283-a92b-431c8a3ae5c1","name":"└─张力/冲突剧情","default":false},{"id":"023cfaeb-df47-4782-8085-c504457176fe","name":"└─抗重复（重roll不满意开）","default":false},{"id":"887fcde5-2aed-4cb3-99eb-3fd63ef70d9b","name":"└─快推剧情（引入新事/时间加速）","default":false},{"id":"d03499c3-8f36-4305-96f9-6ba0e75fcc61","name":"└─双线叙事","default":false},{"id":"2318451f-efc8-4c57-93d4-922f80995109","name":"文风要求 @三水","default":true},{"id":"dada0a61-18ee-4a2f-82df-88782c6ed856","name":"└─二选一：省tk-網文段落","default":false},{"id":"22fea31c-3277-455b-8030-79c95100b6aa","name":"└─二选一：语言净化 @三水","default":false},{"id":"a8df7922-682a-4d83-8a48-67116c0754ed","name":"不要在content里显摆创作准备","default":false},{"id":"e3262f86-994b-412d-919f-f102d6ccdb15","name":"结尾要求","default":true},{"id":"6707e7e2-5da5-4f7c-950d-cd97b7f2191d","name":"|━  G4 CoT结束━|","default":true}],"nsfw":[{"id":"65666e2d-9752-48dc-87da-1a4bebcb0cde","name":"|━  Nsfw CoT━|","default":true},{"id":"4aad5262-aed6-4560-9804-78db062a0f6b","name":"🚫nsfw打开。别动。","default":true},{"id":"14789a10-fb8d-44d4-8e19-7dc81c323f93","name":"开nsfw思考，关其他思考","default":true},{"id":"d050f7ae-0653-4f81-9d39-6fe8a8191173","name":"|━  Nsfw CoT━|","default":true}],"othercot":[{"id":"a6f952e0-7f7e-4d72-ad51-5ee9f0ffc2d5","name":"|━  其他CoT━|","default":true},{"id":"39d9f77d-ceb7-46c1-9175-ce368dee995f","name":"🚫其他思考打开。别动。","default":true},{"id":"3b9e253c-2c51-42f2-97a1-b1223e79c556","name":"推剧情极简CoT，关其他","default":false},{"id":"71b4f0a9-b973-4cc7-bf3d-95b35de041c9","name":"大总结专用，关其他","default":false},{"id":"9d6290dd-3ef3-4def-b4cc-aaf759d5ffef","name":"召唤模型本體专用，关其他","default":false},{"id":"af5e6a54-2794-4806-9a55-19ae47ea480e","name":"写user设定专用，关其他","default":false},{"id":"e8f69a9f-983c-477a-8346-cb22269c2565","name":"|━  其他CoT━|","default":true}],"header":[{"id":"3952ca64-d898-4378-b569-ba10fb975401","name":"|—随机头部（下面随意选一个）—|","default":true},{"id":"534ae550-b2b3-406b-ac26-72c96fc38d7b","name":"随机头部1","default":false},{"id":"fc97b27f-37c4-491c-a0c6-461f746670b8","name":"随机头部2","default":false},{"id":"e87d758a-7d01-4d40-92c5-2df9b8536f6b","name":"随机头部 @码头薯条","default":true},{"id":"34454e2e-be65-4030-a582-9299d99251d6","name":"🌟给你缝的随机头部","default":false},{"id":"cc0d658a-9ac5-4ba6-9953-5fe2552002ec","name":"|—随机头部—|","default":true},{"id":"dcbcf042-518b-41b8-a8dd-ad4f845beb28","name":"|—顶部（路由道歉才开，选一）—|","default":true},{"id":"3751286a-1a29-40a3-8eab-1041939faa49","name":"轻量顶部 @码头薯条","default":false},{"id":"0c94c1c5-741b-486c-b448-eae4c14d5cb3","name":"3k字小说顶部","default":false},{"id":"f387147e-b0ef-4aed-a965-ee5ebe32eef9","name":"7k字小说顶部","default":true},{"id":"a58a6fa8-5354-4be4-8f14-ecfb9243d3e1","name":"4a/4h传说破甲（旧版）@vichaps （开车用）","default":false},{"id":"33e8f3f7-ec99-42f5-ba39-5f9cbef5e3e3","name":"4a/4h传说破甲（旧版）@vichaps （开车用） 无角色扮演","default":false},{"id":"bd0d929f-c7d7-4340-bc22-b7537dc49179","name":"4a破甲@togg53192","default":false},{"id":"335586af-2e27-4342-80d2-5ffd492d9c4f","name":"4c破甲@togg53192","default":false},{"id":"5fd452e9-e4e6-45bb-9afa-70448a7be481","name":"4h破甲@togg53192","default":false},{"id":"bd9ea07a-d2b2-45eb-9e57-46d3933ee044","name":"3.1/3.8简单破甲（4a不用）","default":false},{"id":"0eaae48f-dac3-4d0e-9dc8-7d208f549491","name":"|—顶部（路由道歉才开，选一）—|","default":true}],"tails":[{"id":"d6737571-1cee-44e1-8875-8105c3fb79de","name":"4a4c｜PG Vertex均可 短尾部（无思考词）","key":"short"},{"id":"963ed3ed-e703-48b5-b7f7-77c2ee7ac46d","name":"3.8/4a/4h｜ PG防路由破甲尾部","key":"pg"},{"id":"40dfed3e-a7b4-483f-87b1-4ca3f2c903af","name":"3.1 ｜任意渠道尾部","key":"31"},{"id":"187ce72c-f684-4c4e-b238-8926ddd289ad","name":"3.8/4a/4h｜ 旧版无随机数组尾部","key":"other"},{"id":"3bff594c-8afc-41e1-9810-596e2b35217b","name":"任意模型｜Vertex破甲尾部（正常不开）","key":"other"},{"id":"4a20feb6-8403-4dbe-bfe8-11ce2511f6ba","name":"3.8f｜PG尾部（卡不住原生cot才开）","key":"other"},{"id":"726e0490-62ef-4b9c-9f6e-fbd9d4f7ad33","name":"任意模型｜Vertex默认短尾部","key":"other"},{"id":"126c0399-a3e2-40b9-870d-81f85060692a","name":"4n｜Vertex 尾部2（无思考词）","key":"4n-vertex"}],"story":[{"id":"7d4d990c-2b03-43a8-b26b-3f3d5e0a02be","name":"防白給","key":"light"},{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）","key":"heavy"},{"id":"f5548d95-11d8-4ff0-88c2-fce619703dd2","name":"4h专属优化 - 不要自我纠正＆遵从字数","key":"4h"}],"language":[{"id":"560f342e-c7ba-406b-ac7f-d055d3aad5a3","name":"└─简体中文正文","key":"simplified"},{"id":"0d1a40cd-cf71-4825-9541-04d5dc22cfeb","name":"└─繁体中文正文","key":"traditional"},{"id":"35b02fe6-83f1-4e45-98fa-a0b1877fd11f","name":"└─简中CoT","key":"simplified-cot"},{"id":"e2ec03e5-3c4f-4974-a0ba-8a4f25dab19d","name":"└─繁中CoT","key":"traditional-cot"}],"dialogue":[{"id":"20cb1cc9-63f9-4097-b415-613f031fb037","name":"└─可切换双语对白（一键切换译文）","key":"bilingual"},{"id":"a5ee4c58-02de-40d7-9424-050a35dcf103","name":"└─港风繁体粤中對白 （港风卡推荐！）","key":"cantonese"}],"modelExtras":[{"id":"317b3012-32c3-43bf-99dc-18398ebdf75a","name":"└─ 情感浓度增强","key":"4n-emotion"},{"id":"c010c7b9-ae71-434a-9180-d3d4fcb5fab5","name":"└─均匀速度","key":"4n-pace"}],"paceAlternatives":[{"id":"05a941b4-d42c-43b4-838f-5cf50f251f92","name":"└─快速"},{"id":"0700c30e-2075-4275-a11f-57e38f7b3a52","name":"└─慢速"}],"modelExtras4ac":[{"id":"30649512-ef52-412c-b26f-6497156ce863","name":"禁止贬低他人来抬高u","key":"4ac-no-demean"}]}');
 ;// ./src/万事成真配置助手/rules.ts
@@ -47,9 +93,11 @@ function applyAction(prompts, action) {
         const value = String(action.value);
         if (value.startsWith('reset')) {
             const model = action.model ?? '';
-            const permitted = value === 'reset4' ? ['4a', '4c', '4n'] : value === 'reset4h' ? ['4h'] : value === 'reset3' ? ['3.1', '3.8'] : [];
+            const permitted = value === 'reset' ? ['3.1', '3.8', '4a', '4c', '4h', '4n'] : value === 'reset4' ? ['4a', '4c', '4n'] : value === 'reset4h' ? ['4h'] : value === 'reset3' ? ['3.1', '3.8'] : [];
             if (!permitted.length)
                 throw Error('未知默认配置');
+            if (value === 'reset' && !permitted.includes(model))
+                throw Error('请先选择模型');
             // 不同模型经用户确认后也能应用；尾部仍跟随实际模型，不猜测分组内型号。
             const chosen = permitted.includes(model) ? model : permitted[0];
             return applyAction(prompts, { kind: 'model', value: chosen, channel: permitted.includes(model) ? action.channel : undefined, nsfw: false, extras: action.extras, warnings: action.warnings });
@@ -602,8 +650,9 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 
+
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.11', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.12', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -612,7 +661,7 @@ const fetchUpdate = createUpdateChecker(async () => { const response = await fet
 let busy = false;
 let activeTab = 'wanshi';
 function foundationEnabled() { return getVariables({ type: 'script' }).foundationAuto !== false; }
-function floatingEnabled() { return getVariables({ type: 'script' }).floatingDisabled !== true; }
+function entryMode() { const vars = getVariables({ type: 'script' }); return ['floating', 'magic', 'quick_reply'].includes(vars.entryMode) ? vars.entryMode : vars.floatingDisabled === true ? 'magic' : 'floating'; }
 function extrasEnabled() { return getVariables({ type: 'script' }).modelExtras !== false; }
 function savedPlans(name) { const all = getVariables({ type: 'script' }); return Array.isArray(all.wanshiPlans?.[name]) ? all.wanshiPlans[name] : []; }
 function storePlans(name, plans) { const all = getVariables({ type: 'script' }); all.wanshiPlans = { ...(all.wanshiPlans ?? {}), [name]: plans }; replaceVariables(all, { type: 'script' }); }
@@ -665,7 +714,7 @@ function draw() {
     <section><h3>渠道和模型</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><div class="wscz-options wscz-subhead">${['3.1', '3.8', '4a', '4c', '4h', '4n'].map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
-    <section><h3>特殊需求</h3><div class="wscz-rec-list">${[['summary', '我要大总结', '大总结专用，关其他'], ['entity', '召唤本体聊天', '召唤模型本體专用，关其他'], ['persona', '帮你写 user 人设', '写user设定专用，关其他']].map(([key, label, entry]) => `<div class="wscz-rec-item">${btn('special', key, label, isOn(effective, { 'summary': '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', 'entity': '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', 'persona': 'af5e6a54-2794-4806-9a55-19ae47ea480e' }[key]))}<button type="button" class="wscz-help" data-help="关闭其他 CoT，开启其他思考前后标记、其他思考打开和「${entry}」。">?</button></div>`).join('')}${[['reset4', '回到 4a／4c／4n 推剧情默认配置'], ['reset4h', '回到 4h 推剧情默认配置'], ['reset3', '回到 3.1／3.8 推剧情默认配置']].map(([key, label]) => `<div class="wscz-rec-item">${btn('special', key, label, resetMatches(effective, key, selectedModel))}<button type="button" class="wscz-help" data-help="退出特殊思考与 NSFW，恢复当前对应模型的最高原则与默认剧情 CoT。">?</button></div>`).join('')}</div></section>
+    <section><h3>特殊需求</h3><div class="wscz-rec-list">${[['summary', '我要大总结', '大总结专用，关其他'], ['entity', '召唤本体聊天', '召唤模型本體专用，关其他'], ['persona', '帮你写 user 人设', '写user设定专用，关其他']].map(([key, label, entry]) => `<div class="wscz-rec-item">${btn('special', key, label, isOn(effective, { 'summary': '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', 'entity': '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', 'persona': 'af5e6a54-2794-4806-9a55-19ae47ea480e' }[key]))}<button type="button" class="wscz-help" data-help="关闭其他 CoT，开启其他思考前后标记、其他思考打开和「${entry}」。">?</button></div>`).join('')}<div class="wscz-rec-item">${btn('special', 'reset', '回到推剧情默认配置', !!selectedModel && resetMatches(effective, selectedModel.startsWith('3.') ? 'reset3' : selectedModel === '4h' ? 'reset4h' : 'reset4', selectedModel))}<button type="button" class="wscz-help" data-help="根据已选择的模型，退出特殊思考与 NSFW，恢复对应的最高原则和默认剧情 CoT。">?</button></div></div></section>
     <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1. 零破甲方案</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部与顶部；尾部只开启短尾部；Vertex 4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部，关闭其他顶部；尾部只开启短尾部；Vertex 4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部，关闭其他顶部；尾部只开启短尾部；Vertex 4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），关闭其他顶部；Vertex 4n 用专用尾部、其他 Vertex 用短尾部；PG 3.1 用专用尾部，其他 PG 模型用防路由尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，关闭其他顶部；Vertex 用短尾部，PG 用防路由尾部。3.1／3.8／4n 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></section>
     <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary>
       <div class="wscz-rec-section"><h3>我在玩……</h3><div class="wscz-rec-list">${['multi', 'real', 'main', 'secret', 'fan'].map(k => recButton(k, match(k))).join('')}</div></div>
@@ -679,7 +728,7 @@ function draw() {
     </div><div class="wscz-mine" ${activeTab !== 'mine' ? 'hidden' : ''}>
       <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
       <div class="wscz-plan-list">${savedPlans(name).map(plan => `<div class="wscz-plan"><button type="button" class="wscz-plan-apply" data-plan-id="${escapeText(plan.id)}">${escapeText(plan.name)}</button><button type="button" class="wscz-plan-apply wscz-plan-tick" data-plan-id="${escapeText(plan.id)}" title="应用方案" aria-label="应用方案">✅</button><button type="button" class="wscz-plan-save" data-plan-id="${escapeText(plan.id)}" title="覆盖方案" aria-label="覆盖方案">💾</button><button type="button" class="wscz-plan-delete" data-plan-id="${escapeText(plan.id)}" title="删除方案" aria-label="删除方案">🗑️</button></div>`).join('') || '<div class="wscz-empty">暂无方案</div>'}</div>
-    </div><div class="wscz-advanced" ${activeTab !== 'advanced' ? 'hidden' : ''}><div class="wscz-entry-settings"><h3>万事入口</h3><div class="wscz-options"><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="floating" ${floatingEnabled() ? 'checked' : ''}>🥤悬浮球</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="magic" ${floatingEnabled() ? '' : 'checked'}>🪄魔法棒</label></div></div><div class="wscz-setting-help-row"><label class="wscz-setting"><input type="checkbox" class="wscz-extras-toggle" ${extrasEnabled() ? 'checked' : ''}><span>切换模型时同步开启推荐额外搭配条目</span></label><button type="button" class="wscz-help" aria-label="查看推荐搭配说明" data-help="勾选后，切换模型时也会开启万事屋推荐的剧情类条目，例如 4a／4c 推荐开启「禁止贬低他人来抬高u」，4n 推荐开启「情感浓度增强」和「均匀速度」。不勾选时只切换基础条目：4 系列使用 G4 最高原则和 G4 CoT，3.8／3.1 使用 G3 最高原则和 G3 CoT；开启 NSFW 时使用 NSFW CoT。取消勾选不会立即改变已开启的条目。">?</button></div><label class="wscz-setting"><input type="checkbox" class="wscz-foundation-toggle" ${foundationEnabled() ? 'checked' : ''}><span>切换到万事成真时自动切换推理格式</span></label></div></div>`);
+    </div><div class="wscz-advanced" ${activeTab !== 'advanced' ? 'hidden' : ''}><div class="wscz-entry-settings"><h3>万事入口</h3><div class="wscz-options"><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="floating" ${entryMode() === 'floating' ? 'checked' : ''}>🥤悬浮球</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="magic" ${entryMode() === 'magic' ? 'checked' : ''}>🪄魔法棒</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="quick_reply" ${entryMode() === 'quick_reply' ? 'checked' : ''}>快捷回复</label></div></div><div class="wscz-setting-help-row"><label class="wscz-setting"><input type="checkbox" class="wscz-extras-toggle" ${extrasEnabled() ? 'checked' : ''}><span>切换模型时同步开启推荐额外搭配条目</span></label><button type="button" class="wscz-help" aria-label="查看推荐搭配说明" data-help="勾选后，切换模型时也会开启万事屋推荐的剧情类条目，例如 4a／4c 推荐开启「禁止贬低他人来抬高u」，4n 推荐开启「情感浓度增强」和「均匀速度」。不勾选时只切换基础条目：4 系列使用 G4 最高原则和 G4 CoT，3.8／3.1 使用 G3 最高原则和 G3 CoT；开启 NSFW 时使用 NSFW CoT。取消勾选不会立即改变已开启的条目。">?</button></div><label class="wscz-setting"><input type="checkbox" class="wscz-foundation-toggle" ${foundationEnabled() ? 'checked' : ''}><span>切换到万事成真时自动切换推理格式</span></label></div></div>`);
     box.find('.wscz-content').scrollTop(previousScroll);
 }
 async function act(group, value, cancel = false) {
@@ -693,7 +742,7 @@ async function act(group, value, cancel = false) {
         const nsfwGroup = nsfwId && groupMeta?.prompts?.[nsfwId]?.groupId;
         const nsfwGroupOff = nsfwGroup && groupMeta?.groups?.some((g) => g.id === nsfwGroup && g.enabled === false);
         const inferredNsfw = !!nsfwId && isOn(current.prompts, nsfwId) && !nsfwGroupOff;
-        if (group === 'special' && value.startsWith('reset')) {
+        if (group === 'special' && value.startsWith('reset') && value !== 'reset') {
             const allowed = { reset4: ['4a', '4c', '4n'], reset4h: ['4h'], reset3: ['3.1', '3.8'] };
             const labels = { reset4: '4a／4c／4n', reset4h: '4h', reset3: '3.1／3.8' };
             const api = apiInfo(), detected = detectApi(api.source, api.model)?.model;
@@ -707,7 +756,7 @@ async function act(group, value, cancel = false) {
             }
         }
         const action = { kind: group, value, model: state.model, channel: state.channel, nsfw: state.nsfw ?? inferredNsfw, extras: extrasEnabled(), warnings: [] };
-        if (group === 'special' && value.startsWith('reset')) {
+        if (group === 'special' && value.startsWith('reset') && value !== 'reset') {
             const info = apiInfo();
             action.model = detectApi(info.source, info.model)?.model ?? state.model;
         }
@@ -1011,7 +1060,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.11');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.12');
     let lastApiKey = '';
     const checkApi = () => {
         try {
@@ -1109,8 +1158,25 @@ function init() {
     $(window).on('pagehide', () => { if (pendingCheck)
         clearTimeout(pendingCheck); listeners.forEach(listener => listener.stop()); });
     const floating = $('#wscz-float'), ball = floating[0];
-    const syncFloating = () => { const useBall = floatingEnabled(); floating.prop('hidden', !useBall); entry.toggle(!useBall); };
+    let qrReady = false;
+    const syncFloating = () => { const mode = entryMode(); floating.prop('hidden', mode !== 'floating'); entry.toggle(mode === 'magic' || (mode === 'quick_reply' && !qrReady)); };
     syncFloating();
+    const qrListener = eventOn(QR_EVENT, () => { if (entryMode() === 'quick_reply')
+        openPanel(); });
+    const restoreQr = async () => { if (entryMode() !== 'quick_reply')
+        return; try {
+        await enableQuickReply(window.parent.quickReplyApi);
+        if (entryMode() === 'quick_reply') {
+            qrReady = true;
+            syncFloating();
+        }
+    }
+    catch (e) {
+        console.warn('[万事成真] 快捷回复入口不可用，保留魔法棒入口', e);
+    } };
+    const qrTimer = setTimeout(() => void restoreQr(), 500);
+    const qrSettingsListener = eventOn(tavern_events.SETTINGS_LOADED_AFTER, () => void restoreQr());
+    $(window).on('pagehide', () => { clearTimeout(qrTimer); qrListener.stop(); qrSettingsListener.stop(); });
     const clampBall = () => { if (ball.hidden)
         return; const rect = ball.getBoundingClientRect(); const x = Math.max(0, Math.min(rect.left, Math.max(0, window.parent.innerWidth - rect.width))); const y = Math.max(0, Math.min(rect.top, Math.max(0, window.parent.innerHeight - rect.height))); ball.style.left = `${x}px`; ball.style.top = `${y}px`; ball.style.right = 'auto'; };
     const storedBall = getVariables({ type: 'script' }).floatingPosition;
@@ -1197,7 +1263,29 @@ function init() {
     catch (e) {
         toastr.error(e instanceof Error ? e.message : '导入失败');
     } });
-    root.on('change', 'input[name="wscz-entry-mode"]', function () { const vars = getVariables({ type: 'script' }); vars.floatingDisabled = $(this).val() === 'magic'; replaceVariables(vars, { type: 'script' }); syncFloating(); rootMessage(vars.floatingDisabled ? '已切换到魔法棒' : '已切换到悬浮球'); });
+    let entryBusy = false;
+    root.on('change', 'input[name="wscz-entry-mode"]', async function () { if (entryBusy)
+        return; entryBusy = true; const next = String($(this).val()), previous = entryMode(); try {
+        const api = window.parent.quickReplyApi;
+        if (next === 'quick_reply')
+            await enableQuickReply(api);
+        else if (previous === 'quick_reply')
+            disableQuickReply(api);
+        const vars = getVariables({ type: 'script' });
+        vars.entryMode = next;
+        vars.floatingDisabled = next === 'magic';
+        replaceVariables(vars, { type: 'script' });
+        qrReady = next === 'quick_reply';
+        syncFloating();
+        rootMessage(next === 'quick_reply' ? '已切换到快捷回复' : next === 'magic' ? '已切换到魔法棒' : '已切换到悬浮球');
+    }
+    catch (e) {
+        toastr.warning(e instanceof Error ? e.message : '无法切换入口');
+        draw();
+    }
+    finally {
+        entryBusy = false;
+    } });
     root.on('change', '.wscz-extras-toggle', function () { const vars = getVariables({ type: 'script' }); vars.modelExtras = !!$(this).prop('checked'); replaceVariables(vars, { type: 'script' }); rootMessage(vars.modelExtras ? '已开启推荐搭配' : '已关闭推荐搭配'); });
     root.on('change', '.wscz-foundation-toggle', function () { const enabled = !!$(this).prop('checked'); const vars = getVariables({ type: 'script' }); vars.foundationAuto = enabled; replaceVariables(vars, { type: 'script' }); rootMessage(enabled ? '已开启自动切换' : '已关闭自动切换'); if (enabled)
         scheduleFoundation(); });
