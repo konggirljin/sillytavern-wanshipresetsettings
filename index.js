@@ -316,14 +316,11 @@ function prepareRestore(prompts, meta, snapshot) {
     if (!snapshot || !snapshot.prompts || !snapshot.groups)
         throw Error('方案数据无效');
     const ids = new Set(prompts.map(p => p.id));
-    const missing = Object.keys(snapshot.prompts).filter(id => !ids.has(id));
+    const missing = Object.keys(snapshot.prompts).filter(id => snapshot.prompts[id] && !ids.has(id));
     if (missing.length)
-        throw Error(`方案有 ${missing.length} 个条目已不存在，未应用方案`);
+        throw Error(`方案有 ${missing.length} 个原本开启的条目已不存在，未应用方案`);
     const groups = new Set((Array.isArray(meta?.groups) ? meta.groups : []).map((g) => g.id));
-    const absent = Object.keys(snapshot.groups).filter(id => !groups.has(id));
-    if (absent.length)
-        throw Error(`方案有 ${absent.length} 个柏宝箱分组不存在，未应用方案`);
-    return { prompts: { ...snapshot.prompts }, groups: { ...snapshot.groups } };
+    return { prompts: Object.fromEntries(Object.entries(snapshot.prompts).filter(([id]) => ids.has(id))), groups: Object.fromEntries(Object.entries(snapshot.groups).filter(([id]) => groups.has(id))) };
 }
 function validateBackup(data) {
     if (!data || data.format !== 'wanshi-plans' || data.version !== 1 || !data.presets || typeof data.presets !== 'object' || Array.isArray(data.presets))
@@ -669,7 +666,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.15', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.16', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -817,6 +814,7 @@ async function act(group, value, cancel = false) {
         }
         const metadata = (SillyTavern.chatCompletionSettings?.extensions?.baibaiToolkit?.presetPromptGroups ?? current.extensions?.baibaiToolkit?.presetPromptGroups);
         const groupIds = groupsToOpen(metadata, needed);
+        const missingGroups = Object.keys(plan.snapshot.groups).length - Object.keys(changes.groups).length;
         const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
         for (const id of groupIds)
             if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
@@ -923,6 +921,7 @@ async function applySavedPlan(id) {
         if (!plan)
             throw Error('方案不存在');
         const current = getPreset('in_use'), meta = currentMeta(current), changes = prepareRestore(current.prompts, meta, plan.snapshot);
+        const missingGroups = Object.keys(plan.snapshot.groups).length - Object.keys(changes.groups).length;
         const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
         const changesNeeded = Object.entries(changes.groups).filter(([id, on]) => { const group = meta?.groups?.find((g) => String(g.id) === id); return (group?.enabled !== false) !== on; });
         for (const [id] of changesNeeded)
@@ -946,8 +945,10 @@ async function applySavedPlan(id) {
             delete vars.wanshiStates[name];
         replaceVariables(vars, { type: 'script' });
         draw();
-        rootMessage('方案已应用');
+        rootMessage(missingGroups ? `方案已应用；${missingGroups} 个已删除的柏宝箱分组无法恢复，请检查条目。` : '方案已应用');
         toastr.success(`已应用：${plan.name}`, '万事成真');
+        if (missingGroups)
+            toastr.warning(`${missingGroups} 个已删除的柏宝箱分组无法恢复，请检查条目。`, '万事成真');
     }
     catch (e) {
         const message = e instanceof Error ? e.message : '应用失败';
@@ -1077,7 +1078,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.15');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.16');
     let lastApiKey = '';
     const checkApi = () => {
         try {
