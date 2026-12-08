@@ -666,7 +666,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.16', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.17', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -814,7 +814,6 @@ async function act(group, value, cancel = false) {
         }
         const metadata = (SillyTavern.chatCompletionSettings?.extensions?.baibaiToolkit?.presetPromptGroups ?? current.extensions?.baibaiToolkit?.presetPromptGroups);
         const groupIds = groupsToOpen(metadata, needed);
-        const missingGroups = Object.keys(plan.snapshot.groups).length - Object.keys(changes.groups).length;
         const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
         for (const id of groupIds)
             if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
@@ -1078,7 +1077,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.16');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.17');
     let lastApiKey = '';
     const checkApi = () => {
         try {
