@@ -54,6 +54,7 @@ const catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"g3principle":[{"id":"
 const catalog = catalog_namespaceObject;
 const get = (group, key) => { const e = catalog[group].find(x => x.key === key); if (!e)
     throw Error(`配置缺失：${key}`); return e; };
+function isWanshiPrompts(prompts) { const ids = new Set(prompts.map(p => p.id)); return (ids.has(catalog.g3cot[0].id) && ids.has(catalog.g3principle[0].id)) || (ids.has(catalog.g4cot[0].id) && ids.has(catalog.g4principle[0].id)); }
 function applyAction(prompts, action) {
     const edits = new Map();
     const set = (entry, value) => edits.set(entry.id, { entry, value });
@@ -666,7 +667,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.17', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.18', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -1022,8 +1023,7 @@ async function installUpdate(manifest) {
 }
 function isWanshiPreset() {
     try {
-        const p = getPreset('in_use');
-        return p.prompts.some(x => x.id === catalog.g3cot[0].id) && p.prompts.some(x => x.id === catalog.g4cot[0].id);
+        return isWanshiPrompts(getPreset('in_use').prompts);
     }
     catch {
         return false;
@@ -1077,9 +1077,9 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.17');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.18');
     let lastApiKey = '';
-    const checkApi = () => {
+    const checkApi = async () => {
         try {
             if (busy)
                 return;
@@ -1092,14 +1092,17 @@ function init() {
                 return;
             }
             const preset = getPreset('in_use');
-            if (!preset.prompts.some(p => p.id === catalog.g3cot[0].id) || !preset.prompts.some(p => p.id === catalog.g4cot[0].id)) {
+            if (!isWanshiPrompts(preset.prompts)) {
                 lastApiKey = key;
                 return;
             }
             const state = stateFor(name);
+            if (state.channel !== found.channel || state.model !== found.model) {
+                const applied = await act('auto', `${found.channel}|${found.model}`);
+                if (!applied)
+                    return;
+            }
             lastApiKey = key;
-            if (state.channel !== found.channel || state.model !== found.model)
-                void act('auto', `${found.channel}|${found.model}`);
         }
         catch (e) {
             console.warn('[万事成真] 自动识别失败', e);
@@ -1122,7 +1125,7 @@ function init() {
             else
                 return;
         }
-        checkApi();
+        await checkApi();
     }
     catch (e) {
         console.warn('[万事成真] 初始化失败', e);
