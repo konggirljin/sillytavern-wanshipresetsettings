@@ -476,7 +476,7 @@ async function ensureFoundation(manager, setControl, isActive, format = 'foundat
 }
 
 ;// ./src/万事成真配置助手/recommendation-catalog.json
-const recommendation_catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"general":{"nickname":{"id":"8a2e4798-ded5-46cf-a1c9-1e3d32544ad1","name":"禁止起暱稱"},"repeat":{"id":"91951bf9-54b4-452c-8ebf-8b65f8647d9d","name":"防复读爱好 @慢点吃"},"account":{"id":"68ee6ab1-cf22-473c-a81e-a2acd36b81a7","name":"禁止算帐"},"past":{"id":"00cdf09f-e044-4d75-bde4-4f59a314c194","name":"防回忆过去"},"multi":{"id":"40da9755-37b1-4ea6-8d9b-95908dca3670","name":"多人互动"},"real":{"id":"25361efc-5b93-4dcb-b3a6-48da1a0dafcd","name":"现实世界"},"secret":{"id":"eb522fc9-f1c8-45f8-86cd-b60073731637","name":"防全知秘密栏"},"notsoft":{"id":"6e2c1a9c-09e0-4c4a-8a10-9061d703ed45","name":"独立角色 别太温柔"},"dark":{"id":"ee711184-b84a-46b8-9174-74fb3ed87f2a","name":"通用增强阴暗面"},"dark4":{"id":"fabe9cf2-16cd-485a-bf16-07ca72876398","name":"强化阴暗（选开）"},"lightwhite":{"id":"7d4d990c-2b03-43a8-b26b-3f3d5e0a02be","name":"防白給"},"heavywhite":{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）"},"clean4":{"id":"22fea31c-3277-455b-8030-79c95100b6aa","name":"└─二选一：语言净化 @三水"},"cliche4":{"id":"8b76dc5e-0fe6-49a4-bc51-d18fdc132fb0","name":"4a强力八股禁词 ＠三水"},"depth":{"id":"88d70511-16b8-4634-8853-d5ed03a5d185","name":"深度角色（4a） （无random付费v用）"},"independent":{"id":"871fe233-d628-467e-92ee-243a3133291a","name":"独立角色（4a） （无random付费用）"},"notcling":{"id":"6c30626e-cee9-4cd0-8140-8c595064a73e","name":"不倒贴不恋爱脑"},"love":{"id":"748ae7e1-ae09-4602-92a9-617e0e2dbe8e","name":"真爱无敌（4a突然变冷硬开这个）"}},"style":{"start":{"id":"7712bb5b-aaa3-4d1a-bb10-00f75f0b325e","name":"|—📚文风—|"},"end":{"id":"7cc9e5cf-5efb-4f9c-bb41-6cbd1690d21d","name":"|—📚文风—|"},"ice":{"id":"f39ca99f-a2ff-4126-9077-a701c95158a1","name":"└─冰与火之歌  @Yukino"},"patina":{"id":"prompt_1791628115930_ykn97ld","name":"└─锈金 · Patina @三水"}},"plot":{"g4_normal":{"id":"09bca3a7-3504-48d4-a40f-ef338cd5cf7e","name":"└─正常推进"},"g4_world":{"id":"27572a69-3afe-4e58-9028-cd0a1a33efd7","name":"└─大世界群像剧情"},"g3_world":{"id":"8e4d5a73-18a2-494f-9955-1681c60bbb89","name":"└─大世界群像剧情"},"g4_main":{"id":"a6683a16-aa84-4a09-9df0-d0f7197b1fba","name":"└─主线/大纲思考"},"g3_main":{"id":"231bc5c8-58d3-4e76-96dd-9f2cbebd20b7","name":"└─主线/大纲思考"},"g4_deep":{"id":"973db4f4-cfaa-4942-a748-7f7a03ad8adb","name":"└─细腻deeptalk"},"g3_deep":{"id":"1118d6df-f9ea-4248-955e-880f5aaeff9f","name":"└─细腻deeptalk"},"g4_fan":{"id":"7cef4ba5-fa72-413b-b461-1aec68ae7a55","name":"同人思考（选开）"},"g3_fan":{"id":"0ce63486-3334-49cb-b26e-2b89d975190f","name":"同人思考（选开）"}}}');
+const recommendation_catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"general":{"charEmotion":{"id":"03c91792-5cf2-47a6-b735-f2964aa1ee1e","name":"└─ char情感浓度增强"},"comfortable":{"id":"f35c8e62-885b-4611-92ba-7559f8a1da11","name":"舒适阅读"},"nickname":{"id":"8a2e4798-ded5-46cf-a1c9-1e3d32544ad1","name":"禁止起暱稱"},"repeat":{"id":"91951bf9-54b4-452c-8ebf-8b65f8647d9d","name":"防复读爱好 @慢点吃"},"account":{"id":"68ee6ab1-cf22-473c-a81e-a2acd36b81a7","name":"禁止算帐"},"past":{"id":"00cdf09f-e044-4d75-bde4-4f59a314c194","name":"防回忆过去"},"multi":{"id":"40da9755-37b1-4ea6-8d9b-95908dca3670","name":"多人互动"},"real":{"id":"25361efc-5b93-4dcb-b3a6-48da1a0dafcd","name":"现实世界"},"secret":{"id":"eb522fc9-f1c8-45f8-86cd-b60073731637","name":"防全知秘密栏"},"notsoft":{"id":"6e2c1a9c-09e0-4c4a-8a10-9061d703ed45","name":"独立角色 别太温柔"},"dark":{"id":"ee711184-b84a-46b8-9174-74fb3ed87f2a","name":"通用增强阴暗面"},"dark4":{"id":"fabe9cf2-16cd-485a-bf16-07ca72876398","name":"强化阴暗（选开）"},"lightwhite":{"id":"7d4d990c-2b03-43a8-b26b-3f3d5e0a02be","name":"防白給"},"heavywhite":{"id":"55a6d5de-a89c-4560-a350-f915f1ba55de","name":"防白給（強）"},"clean4":{"id":"22fea31c-3277-455b-8030-79c95100b6aa","name":"└─二选一：语言净化 @三水"},"cliche4":{"id":"8b76dc5e-0fe6-49a4-bc51-d18fdc132fb0","name":"4a强力八股禁词 ＠三水"},"depth":{"id":"88d70511-16b8-4634-8853-d5ed03a5d185","name":"深度角色（4a） （无random付费v用）"},"independent":{"id":"871fe233-d628-467e-92ee-243a3133291a","name":"独立角色（4a） （无random付费用）"},"notcling":{"id":"6c30626e-cee9-4cd0-8140-8c595064a73e","name":"不倒贴不恋爱脑"},"love":{"id":"748ae7e1-ae09-4602-92a9-617e0e2dbe8e","name":"真爱无敌（4a突然变冷硬开这个）"}},"style":{"start":{"id":"7712bb5b-aaa3-4d1a-bb10-00f75f0b325e","name":"|—📚文风—|"},"end":{"id":"7cc9e5cf-5efb-4f9c-bb41-6cbd1690d21d","name":"|—📚文风—|"},"ice":{"id":"f39ca99f-a2ff-4126-9077-a701c95158a1","name":"└─冰与火之歌  @Yukino"},"patina":{"id":"prompt_1791628115930_ykn97ld","name":"└─锈金 · Patina @三水"}},"plot":{"g4_normal":{"id":"09bca3a7-3504-48d4-a40f-ef338cd5cf7e","name":"└─正常推进"},"g4_world":{"id":"27572a69-3afe-4e58-9028-cd0a1a33efd7","name":"└─大世界群像剧情"},"g3_world":{"id":"8e4d5a73-18a2-494f-9955-1681c60bbb89","name":"└─大世界群像剧情"},"g4_main":{"id":"a6683a16-aa84-4a09-9df0-d0f7197b1fba","name":"└─主线/大纲思考"},"g3_main":{"id":"231bc5c8-58d3-4e76-96dd-9f2cbebd20b7","name":"└─主线/大纲思考"},"g4_deep":{"id":"973db4f4-cfaa-4942-a748-7f7a03ad8adb","name":"└─细腻deeptalk"},"g3_deep":{"id":"1118d6df-f9ea-4248-955e-880f5aaeff9f","name":"└─细腻deeptalk"},"g4_fan":{"id":"7cef4ba5-fa72-413b-b461-1aec68ae7a55","name":"同人思考（选开）"},"g3_fan":{"id":"0ce63486-3334-49cb-b26e-2b89d975190f","name":"同人思考（选开）"}}}');
 ;// ./src/万事成真配置助手/recommendations.ts
 
 const recommendationCatalog = recommendation_catalog_namespaceObject;
@@ -498,6 +498,10 @@ function recommendationChanges(prompts, key, model, nsfw) {
         if (/^\s*└/.test(p.name))
             edits.set(p.id, p.id === target.id); on(target); };
     switch (key) {
+        case 'emotion':
+            on(c.general.charEmotion);
+            on(c.general.comfortable);
+            break;
         case 'multi':
             on(c.general.multi);
             on(byFamily(c.plot.g3_world, c.plot.g4_world));
@@ -602,6 +606,10 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
     const off = (e) => edits.set(e.id, false), on = (e) => edits.set(e.id, true);
     const byFamily = (g3, g4) => family(model) === 'g3' ? g3 : g4;
     switch (key) {
+        case 'emotion':
+            off(c.general.charEmotion);
+            off(c.general.comfortable);
+            break;
         case 'multi':
             off(c.general.multi);
             off(byFamily(c.plot.g3_world, c.plot.g4_world));
@@ -684,7 +692,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.20', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.21', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -726,8 +734,10 @@ function draw() {
     const pName = (entry) => prompts.find(p => p.id === entry.id)?.name.trim() || entry.name;
     const modelName = (g3, g4) => selectedModel.startsWith('3.') ? pName(g3) : ['4a', '4c', '4h', '4n'].includes(selectedModel) ? pName(g4) : `G3：${pName(g3)}；G4：${pName(g4)}`;
     const recNames = { multi: '大世界群像／多人卡', real: '真实世界卡', main: '主线卡', secret: '有秘密／防全知很重要的卡', fan: '同人卡', dog: '禁止起昵称＋复读爱好＋算账＋回忆过去', beijing_light: '轻度去京爷', beijing_heavy: '重度去京爷', gentle: '变温柔方案', tough_light: '别温柔轻量方案', tough_heavy: '别温柔重量方案', tough_max: '别温柔 Pro Max 方案', white_light: '轻度防白给方案', white_heavy: '重度防白给方案', deep: '细腻 deeptalk' };
+    recNames.emotion = '开启增强情感浓度方案';
     const c = recommendationCatalog;
     const help = {
+        emotion: `开启「${pName(c.general.charEmotion)}」和「${pName(c.general.comfortable)}」；再次点击关闭这两条。`,
         multi: `开启「${pName(c.general.multi)}」和「${modelName(c.plot.g3_world, c.plot.g4_world)}」，不关闭其他剧情。`, real: `开启「${pName(c.general.real)}」。`, main: `开启「${modelName(c.plot.g3_main, c.plot.g4_main)}」，不关闭其他剧情。`, secret: `开启「${pName(c.general.secret)}」。`, fan: `开启「${modelName(c.plot.g3_fan, c.plot.g4_fan)}」。`,
         dog: `开启「${pName(c.general.nickname)}」「${pName(c.general.repeat)}」「${pName(c.general.account)}」「${pName(c.general.past)}」。`,
         beijing_light: `开启「${pName(c.style.ice)}」；G4 另开启「${pName(c.general.clean4)}」，关闭其他文风子条目；再次点击关闭本方案条目，与 deeptalk 共用冰与火之歌时保留该文风。`, beijing_heavy: `开启「${pName(c.style.patina)}」「${pName(c.general.cliche4)}」；G4 另开启「${pName(c.general.clean4)}」，关闭其他文风子条目；再次点击关闭本方案开启的条目。`,
@@ -755,6 +765,7 @@ function draw() {
       <div class="wscz-rec-section"><h3>我用 4a／4h，但 char 太凶了怎么办？</h3><div class="wscz-rec-list">${recButton('gentle', match('gentle'))}</div></div>
       <div class="wscz-rec-section"><h3>char 温柔得 OOC 了，怎么办？</h3><div class="wscz-rec-list wscz-rec-inline">${['tough_light', 'tough_heavy', 'tough_max'].map(k => recButton(k, tone === k)).join('')}${recButton('white_light', white === 'white_light')}</div></div>
       <div class="wscz-rec-section"><h3>char 太白给了，怎么办？</h3><div class="wscz-rec-list wscz-rec-inline">${recButton('white_light', white === 'white_light')}${recButton('white_heavy', white === 'white_heavy')}</div></div>
+      <div class="wscz-rec-section"><h3>情感浓度不够怎么办？</h3><div class="wscz-rec-list">${recButton('emotion', match('emotion'))}</div></div>
       <div class="wscz-rec-section"><h3>总是有 NPC 打断，怎么办？</h3><div class="wscz-rec-list">${recButton('deep', match('deep'))}</div></div>
     </details></section>
     </div><div class="wscz-mine" ${activeTab !== 'mine' ? 'hidden' : ''}>
@@ -1095,7 +1106,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.20');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.21');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
