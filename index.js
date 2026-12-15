@@ -162,7 +162,19 @@ function applyAction(prompts, action) {
             set(caveman, model === '4n');
         else if (model === '4n')
             action.warnings?.push('当前预设缺少「Caveman原生思考」，4n 无法开启此条目。');
-        set(get('story', '4h'), model === '4h');
+        const optimization = get('story', '4h'), hasOptimization = prompts.some(p => p.id === optimization.id);
+        if (model === '4h')
+            set(optimization, true);
+        else if (model === '4n') {
+            if (action.extras !== false) {
+                if (hasOptimization)
+                    set(optimization, true);
+                else
+                    action.warnings?.push('当前预设缺少推荐条目「4h4n专属优化 - 不要自我纠正＆遵从字数」，已跳过。');
+            }
+        }
+        else if (hasOptimization)
+            set(optimization, false);
         if (action.extras !== false) {
             for (const e of catalog.modelExtras) {
                 if (model === '4n' && !prompts.some(p => p.id === e.id))
@@ -287,7 +299,7 @@ function resetMatches(prompts, value, model = '') {
         return false;
     if ([...catalog[g3 ? 'g4cot' : 'g3cot'], ...catalog[g3 ? 'g4principle' : 'g3principle'], ...catalog.nsfw, ...catalog.othercot].some(on))
         return false;
-    return on(get('story', '4h')) === (value === 'reset4h');
+    return model === '4n' || on(get('story', '4h')) === (value === 'reset4h');
 }
 function groupsToOpen(meta, ids) {
     if (!meta || !Array.isArray(meta.groups) || !meta.prompts)
@@ -672,7 +684,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.19', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.20', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -1083,7 +1095,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.19');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.20');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
