@@ -500,7 +500,6 @@ function recommendationChanges(prompts, key, model, nsfw) {
     switch (key) {
         case 'emotion':
             on(c.general.charEmotion);
-            on(c.general.comfortable);
             break;
         case 'multi':
             on(c.general.multi);
@@ -608,7 +607,6 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
     switch (key) {
         case 'emotion':
             off(c.general.charEmotion);
-            off(c.general.comfortable);
             break;
         case 'multi':
             off(c.general.multi);
@@ -692,7 +690,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.21', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.22', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -737,7 +735,7 @@ function draw() {
     recNames.emotion = '开启增强情感浓度方案';
     const c = recommendationCatalog;
     const help = {
-        emotion: `开启「${pName(c.general.charEmotion)}」和「${pName(c.general.comfortable)}」；再次点击关闭这两条。`,
+        emotion: `开启「${pName(c.general.charEmotion)}」；再次点击关闭该条目。`,
         multi: `开启「${pName(c.general.multi)}」和「${modelName(c.plot.g3_world, c.plot.g4_world)}」，不关闭其他剧情。`, real: `开启「${pName(c.general.real)}」。`, main: `开启「${modelName(c.plot.g3_main, c.plot.g4_main)}」，不关闭其他剧情。`, secret: `开启「${pName(c.general.secret)}」。`, fan: `开启「${modelName(c.plot.g3_fan, c.plot.g4_fan)}」。`,
         dog: `开启「${pName(c.general.nickname)}」「${pName(c.general.repeat)}」「${pName(c.general.account)}」「${pName(c.general.past)}」。`,
         beijing_light: `开启「${pName(c.style.ice)}」；G4 另开启「${pName(c.general.clean4)}」，关闭其他文风子条目；再次点击关闭本方案条目，与 deeptalk 共用冰与火之歌时保留该文风。`, beijing_heavy: `开启「${pName(c.style.patina)}」「${pName(c.general.cliche4)}」；G4 另开启「${pName(c.general.clean4)}」，关闭其他文风子条目；再次点击关闭本方案开启的条目。`,
@@ -1106,7 +1104,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.21');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.22');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
