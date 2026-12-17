@@ -703,7 +703,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.25', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.26', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -1039,7 +1039,7 @@ async function checkUpdate(interactive) {
     }
 }
 async function installUpdate(manifest) {
-    const response = await fetch(`${RELEASE_BASE}index.js`, { cache: 'no-store' });
+    const response = await fetch(`${RELEASE_BASE}releases/${manifest.version}.js`, { cache: 'no-store' });
     if (!response.ok)
         throw Error('下载失败');
     const content = await response.text();
@@ -1125,7 +1125,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.25');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.26');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
