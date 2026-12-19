@@ -145,6 +145,8 @@ function applyAction(prompts, action) {
             group('header', false);
         else {
             for (const id of ['e87d758a-7d01-4d40-92c5-2df9b8536f6b', 'f387147e-b0ef-4aed-a965-ee5ebe32eef9']) {
+                if (id === 'f387147e-b0ef-4aed-a965-ee5ebe32eef9' && ['4h', '4he'].includes(action.model ?? ''))
+                    continue;
                 const e = catalog.header.find(x => x.id === id);
                 if (e)
                     set(e, true);
@@ -707,7 +709,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.28', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.29', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -1129,7 +1131,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.28');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.29');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
