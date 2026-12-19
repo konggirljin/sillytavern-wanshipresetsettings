@@ -57,7 +57,7 @@ const get = (group, key) => { const e = catalog[group].find(x => x.key === key);
 function isWanshiPrompts(prompts) { const ids = new Set(prompts.map(p => p.id)); return (ids.has(catalog.g3cot[0].id) && ids.has(catalog.g3principle[0].id)) || (ids.has(catalog.g4cot[0].id) && ids.has(catalog.g4principle[0].id)); }
 function availableModels(prompts) { const ids = new Set(prompts.map(p => p.id)), models = []; if (ids.has(catalog.g3cot[0].id) && ids.has(catalog.g3principle[0].id))
     models.push('3.1', '3.8'); if (ids.has(catalog.g4cot[0].id) && ids.has(catalog.g4principle[0].id))
-    models.push('4a', '4c', '4h', '4n'); return models; }
+    models.push('4a', '4c', '4h', '4n', '4he'); return models; }
 function applyAction(prompts, action) {
     const edits = new Map();
     const set = (entry, value) => edits.set(entry.id, { entry, value });
@@ -75,7 +75,7 @@ function applyAction(prompts, action) {
     const tail = (channel, model) => {
         if (!channel || !model)
             return;
-        const key = model === '4n' ? (action.puppy ? 'short' : '4n-vertex') : channel === 'vertex' || ['4a', '4c', '4n'].includes(model) ? 'short' : model === '3.1' ? '31' : 'pg';
+        const key = model === '4n' ? (action.puppy ? 'short' : '4n-vertex') : channel === 'vertex' || ['4a', '4c', '4n', '4he'].includes(model) ? 'short' : model === '3.1' ? '31' : 'pg';
         setTail(key);
     };
     const cot = (model, nsfw) => {
@@ -86,7 +86,7 @@ function applyAction(prompts, action) {
         if (!nsfw)
             group(['3.1', '3.8'].includes(model) ? 'g3cot' : 'g4cot', 'default');
     };
-    if (['channel', 'nsfw', 'routing', 'puppy'].includes(action.kind) && ['4c', '4h', '4n'].includes(action.model ?? ''))
+    if (['channel', 'nsfw', 'routing', 'puppy'].includes(action.kind) && ['4c', '4h', '4n', '4he'].includes(action.model ?? ''))
         set(get('story', '4h'), true);
     if (action.kind === 'initial') {
         const copy = prompts.map(p => ({ ...p })), channel = action.channel || 'pg', model = action.model || '4a';
@@ -99,7 +99,7 @@ function applyAction(prompts, action) {
         const value = String(action.value);
         if (value.startsWith('reset')) {
             const model = action.model ?? '';
-            const permitted = value === 'reset' ? ['3.1', '3.8', '4a', '4c', '4h', '4n'] : value === 'reset4' ? ['4a', '4c', '4n'] : value === 'reset4h' ? ['4h'] : value === 'reset3' ? ['3.1', '3.8'] : [];
+            const permitted = value === 'reset' ? ['3.1', '3.8', '4a', '4c', '4h', '4n', '4he'] : value === 'reset4' ? ['4a', '4c', '4n'] : value === 'reset4h' ? ['4h', '4he'] : value === 'reset3' ? ['3.1', '3.8'] : [];
             if (!permitted.length)
                 throw Error('未知默认配置');
             if (value === 'reset' && !permitted.includes(model))
@@ -151,6 +151,11 @@ function applyAction(prompts, action) {
             }
         }
         tail(String(action.value), action.model);
+        if (action.model === '4he') {
+            const e = catalog.header.find(x => x.id === 'f387147e-b0ef-4aed-a965-ee5ebe32eef9');
+            if (e)
+                set(e, false);
+        }
         if (action.model === '4n') {
             const caveman = get('g4principle', '4n-caveman');
             if (prompts.some(p => p.id === caveman.id))
@@ -176,7 +181,7 @@ function applyAction(prompts, action) {
         else if (model === '4n' && !(action.puppy))
             action.warnings?.push('当前预设缺少「Caveman原生思考」，4n 无法开启此条目。');
         const optimization = get('story', '4h'), hasOptimization = prompts.some(p => p.id === optimization.id);
-        if (['4c', '4h', '4n'].includes(model))
+        if (['4c', '4h', '4n', '4he'].includes(model))
             set(optimization, true);
         else if (hasOptimization)
             set(optimization, false);
@@ -211,6 +216,11 @@ function applyAction(prompts, action) {
                 action.warnings?.push('当前预设缺少推荐条目「别整天压抑啊4n」，已跳过。');
         }
         tail(action.channel, model);
+        if (model === '4he') {
+            const e = catalog.header.find(x => x.id === 'f387147e-b0ef-4aed-a965-ee5ebe32eef9');
+            if (e)
+                set(e, false);
+        }
     }
     else if (action.kind === 'nsfw') {
         if (!action.model)
@@ -248,7 +258,7 @@ function applyAction(prompts, action) {
                 throw Error('未知的防路由方案');
             if (!['pg', 'vertex'].includes(action.channel ?? ''))
                 throw Error('请先选择渠道');
-            if (!['3.1', '3.8', '4a', '4c', '4h', '4n'].includes(action.model ?? ''))
+            if (!['3.1', '3.8', '4a', '4c', '4h', '4n', '4he'].includes(action.model ?? ''))
                 throw Error('请先选择模型');
             const togg = { '4a': 'bd0d929f-c7d7-4340-bc22-b7537dc49179', '4c': '335586af-2e27-4342-80d2-5ffd492d9c4f', '4h': '5fd452e9-e4e6-45bb-9afa-70448a7be481' };
             if (value === 'togg' && !togg[action.model])
@@ -269,7 +279,7 @@ function applyAction(prompts, action) {
                 set(header('33e8f3f7-ec99-42f5-ba39-5f9cbef5e3e3'), true);
             if (value === 'togg')
                 set(header(togg[action.model]), true);
-            const tailKey = action.model === '4n' ? (action.puppy ? 'short' : '4n-vertex') : action.channel === 'vertex' ? 'short' : action.model === '3.1' ? '31' : ['vichaps', 'togg'].includes(value) ? 'pg' : 'short';
+            const tailKey = action.model === '4n' ? (action.puppy ? 'short' : '4n-vertex') : action.model === '4he' || action.channel === 'vertex' ? 'short' : action.model === '3.1' ? '31' : ['vichaps', 'togg'].includes(value) ? 'pg' : 'short';
             setTail(tailKey);
         }
     }
@@ -306,7 +316,7 @@ function resetMatches(prompts, value, model = '', puppy = false) {
         return false;
     if ([...catalog[g3 ? 'g4cot' : 'g3cot'], ...catalog[g3 ? 'g4principle' : 'g3principle'], ...catalog.nsfw, ...catalog.othercot].some(on))
         return false;
-    return on(get('story', '4h')) === (['4c', '4h', '4n'].includes(model) || value === 'reset4h');
+    return on(get('story', '4h')) === (['4c', '4h', '4n', '4he'].includes(model) || value === 'reset4h');
 }
 function groupsToOpen(meta, ids) {
     if (!meta || !Array.isArray(meta.groups) || !meta.prompts)
@@ -320,11 +330,11 @@ function detectApi(source, model) {
     if (pg && s === 'vertexai')
         return null;
     const channel = pg ? 'pg' : s === 'vertexai' ? 'vertex' : null;
-    const match = m.match(/gemini[-_. ]*(3[.]1|3[.]8|4[-_. ]*(?:argon|carbon|hydrogen|neon))(?=$|[^a-z0-9])/);
+    const match = m.match(/gemini[-_. ]*(3[.]1|3[.]8|(?:4[-_. ]*)?(?:helium)|4[-_. ]*(?:argon|carbon|hydrogen|neon))(?=$|[^a-z0-9])/);
     if (!channel || !match)
         return null;
     const key = match[1].replace(/[-_. ]/g, '');
-    const models = { '31': '3.1', '38': '3.8', '4argon': '4a', '4carbon': '4c', '4hydrogen': '4h', '4neon': '4n' };
+    const models = { '31': '3.1', '38': '3.8', '4argon': '4a', '4carbon': '4c', '4hydrogen': '4h', '4neon': '4n', 'helium': '4he', '4helium': '4he' };
     return models[key] ? { channel, model: models[key] } : null;
 }
 
@@ -488,7 +498,7 @@ const recommendation_catalog_namespaceObject = /*#__PURE__*/JSON.parse('{"genera
 
 const recommendationCatalog = recommendation_catalog_namespaceObject;
 const family = (model) => { if (['3.1', '3.8'].includes(model))
-    return 'g3'; if (['4a', '4c', '4h', '4n'].includes(model))
+    return 'g3'; if (['4a', '4c', '4h', '4n', '4he'].includes(model))
     return 'g4'; throw Error('请先选择模型'); };
 function recommendationChanges(prompts, key, model, nsfw) {
     const c = recommendationCatalog, edits = new Map();
@@ -544,7 +554,7 @@ function recommendationChanges(prompts, key, model, nsfw) {
             }
             break;
         case 'gentle':
-            if (!['4a', '4h'].includes(model))
+            if (!['4a', '4h', '4he'].includes(model))
                 throw Error('此方案适用于 4a 或 4h');
             for (const e of [c.general.depth, c.general.independent, c.general.notcling])
                 off(e);
@@ -697,7 +707,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.27', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.28', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -745,7 +755,7 @@ function draw() {
     const tone = grouped(['tough_max', 'tough_heavy', 'tough_light']), white = grouped(['white_heavy', 'white_light']), beijing = grouped(['beijing_heavy', 'beijing_light']);
     const match = (key) => recommendationMatches(effective, key, selectedModel, nsfw);
     const pName = (entry) => prompts.find(p => p.id === entry.id)?.name.trim() || entry.name;
-    const modelName = (g3, g4) => selectedModel.startsWith('3.') ? pName(g3) : ['4a', '4c', '4h', '4n'].includes(selectedModel) ? pName(g4) : `G3：${pName(g3)}；G4：${pName(g4)}`;
+    const modelName = (g3, g4) => selectedModel.startsWith('3.') ? pName(g3) : ['4a', '4c', '4h', '4n', '4he'].includes(selectedModel) ? pName(g4) : `G3：${pName(g3)}；G4：${pName(g4)}`;
     const recNames = { multi: '大世界群像／多人卡', real: '真实世界卡', main: '主线卡', secret: '有秘密／防全知很重要的卡', fan: '同人卡', dog: '禁止起昵称＋复读爱好＋算账＋回忆过去', beijing_light: '轻度去京爷', beijing_heavy: '重度去京爷', gentle: '变温柔方案', tough_light: '别温柔轻量方案', tough_heavy: '别温柔重量方案', tough_max: '别温柔 Pro Max 方案', white_light: '轻度防白给方案', white_heavy: '重度防白给方案', deep: '细腻 deeptalk' };
     recNames.emotion = '开启增强情感浓度方案';
     const c = recommendationCatalog;
@@ -766,10 +776,10 @@ function draw() {
     const routingOpen = box.find('.wscz-routing-details').prop('open') === true;
     box.html(`<header class="wscz-head"><h2>万事成真 <button type="button" class="wscz-version wscz-update ${latest && isNewer(latest.version, SCRIPT_VERSION) ? 'update-available' : ''}" title="检查更新">v${SCRIPT_VERSION} · 适配预设 v${PRESET_VERSION}${latest && isNewer(latest.version, SCRIPT_VERSION) ? ` · 更新 v${latest.version}（适配 ${latest.presetVersion}）` : ''}</button></h2><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
     <div class="wscz-content"><div class="wscz-message" role="status" aria-live="polite"></div><nav class="wscz-tabs"><button type="button" data-tab="wanshi" class="wscz-tab ${activeTab === 'wanshi' ? 'is-selected' : ''}">万事方案</button><button type="button" data-tab="mine" class="wscz-tab ${activeTab === 'mine' ? 'is-selected' : ''}">我的方案</button><button type="button" data-tab="advanced" class="wscz-tab ${activeTab === 'advanced' ? 'is-selected' : ''}">高级设置</button></nav><div class="wscz-main" ${activeTab !== 'wanshi' ? 'hidden' : ''}><div class="wscz-api">API：${$('<span>').text([source, model].filter(Boolean).join(' · ') || '未读取到模型信息').html()}</div>
-    <section><h3>渠道和模型</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><div class="wscz-options wscz-subhead">${(availableModels(prompts).length ? availableModels(prompts) : ['3.1', '3.8', '4a', '4c', '4h', '4n']).map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
+    <section><h3>渠道和模型</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><div class="wscz-options wscz-subhead">${(availableModels(prompts).length ? availableModels(prompts) : ['3.1', '3.8', '4a', '4c', '4h', '4n', '4he']).map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
-    <section><h3>特殊需求</h3><div class="wscz-rec-list">${[['summary', '我要大总结', '大总结专用，关其他'], ['entity', '召唤本体聊天', '召唤模型本體专用，关其他'], ['persona', '帮你写 user 人设', '写user设定专用，关其他']].map(([key, label, entry]) => `<div class="wscz-rec-item">${btn('special', key, label, isOn(effective, { 'summary': '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', 'entity': '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', 'persona': 'af5e6a54-2794-4806-9a55-19ae47ea480e' }[key]))}<button type="button" class="wscz-help" data-help="关闭其他 CoT，开启其他思考前后标记、其他思考打开和「${entry}」。">?</button></div>`).join('')}<div class="wscz-rec-item">${btn('special', 'reset', '回到推剧情默认配置', !!selectedModel && resetMatches(effective, selectedModel.startsWith('3.') ? 'reset3' : selectedModel === '4h' ? 'reset4h' : 'reset4', selectedModel, puppyActive()))}<button type="button" class="wscz-help" data-help="根据已选择的模型，退出特殊思考与 NSFW，恢复对应的最高原则和默认剧情 CoT。">?</button></div></div></section>
+    <section><h3>特殊需求</h3><div class="wscz-rec-list">${[['summary', '我要大总结', '大总结专用，关其他'], ['entity', '召唤本体聊天', '召唤模型本體专用，关其他'], ['persona', '帮你写 user 人设', '写user设定专用，关其他']].map(([key, label, entry]) => `<div class="wscz-rec-item">${btn('special', key, label, isOn(effective, { 'summary': '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', 'entity': '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', 'persona': 'af5e6a54-2794-4806-9a55-19ae47ea480e' }[key]))}<button type="button" class="wscz-help" data-help="关闭其他 CoT，开启其他思考前后标记、其他思考打开和「${entry}」。">?</button></div>`).join('')}<div class="wscz-rec-item">${btn('special', 'reset', '回到推剧情默认配置', !!selectedModel && resetMatches(effective, selectedModel.startsWith('3.') ? 'reset3' : ['4h', '4he'].includes(selectedModel) ? 'reset4h' : 'reset4', selectedModel, puppyActive()))}<button type="button" class="wscz-help" data-help="根据已选择的模型，退出特殊思考与 NSFW，恢复对应的最高原则和默认剧情 CoT。">?</button></div></div></section>
     <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><a class="wscz-option wscz-route-link" href="https://discord.com/channels/1134557553011998840/1570292892340322344" target="_blank" rel="noopener noreferrer">0. 下脚本了吗？</a><div class="wscz-route-next"><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1. 零破甲方案</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部与顶部；尾部只开启短尾部；4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部，关闭其他顶部；尾部只开启短尾部；4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部，关闭其他顶部；尾部只开启短尾部；4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），关闭其他顶部；4n 用专用尾部、其他 Vertex 用短尾部；PG 3.1 用专用尾部，其他 PG 模型用防路由尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，关闭其他顶部；Vertex 用短尾部，PG 用防路由尾部。3.1／3.8／4n 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></section>
     <section><details class="wscz-story-details" ${recommendationOpen ? 'open' : ''}><summary>针对各类角色卡与char的推荐方案</summary>
       <div class="wscz-rec-section"><h3>我在玩……</h3><div class="wscz-rec-list">${['multi', 'real', 'main', 'secret', 'fan'].map(k => recButton(k, match(k))).join('')}</div></div>
@@ -799,7 +809,7 @@ async function act(group, value, cancel = false) {
         const nsfwGroupOff = nsfwGroup && groupMeta?.groups?.some((g) => g.id === nsfwGroup && g.enabled === false);
         const inferredNsfw = !!nsfwId && isOn(current.prompts, nsfwId) && !nsfwGroupOff;
         if (group === 'special' && value.startsWith('reset') && value !== 'reset') {
-            const allowed = { reset4: ['4a', '4c', '4n'], reset4h: ['4h'], reset3: ['3.1', '3.8'] };
+            const allowed = { reset4: ['4a', '4c', '4n'], reset4h: ['4h', '4he'], reset3: ['3.1', '3.8'] };
             const labels = { reset4: '4a／4c／4n', reset4h: '4h', reset3: '3.1／3.8' };
             const api = apiInfo(), detected = detectApi(api.source, api.model)?.model;
             const currentModel = detected ?? state.model;
@@ -1119,7 +1129,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.27');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.28');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
