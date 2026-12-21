@@ -709,7 +709,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.30', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.31', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -720,10 +720,10 @@ let activeTab = 'wanshi';
 function foundationEnabled() { return getVariables({ type: 'script' }).foundationAuto !== false; }
 function entryMode() { const vars = getVariables({ type: 'script' }); return ['floating', 'magic', 'quick_reply'].includes(vars.entryMode) ? vars.entryMode : vars.floatingDisabled === true ? 'magic' : 'floating'; }
 function extrasEnabled() { return getVariables({ type: 'script' }).modelExtras !== false; }
-const FLOAT_APPEARANCE_KEY = 'wanshi.float.appearance.v1', FLOAT_IMAGE_LIMIT = 256 * 1024;
+const FLOAT_APPEARANCE_KEY = 'wanshi.float.appearance.v1', FLOAT_IMAGE_LIMIT = 1024 * 1024;
 function readFloatAppearance() { try {
     const a = JSON.parse(window.parent.localStorage.getItem(FLOAT_APPEARANCE_KEY) || 'null');
-    if (a?.kind === 'image' && typeof a.value === 'string' && a.value.length <= 350000 && /^data:image\/(png|webp);base64,/i.test(a.value))
+    if (a?.kind === 'image' && typeof a.value === 'string' && a.value.length <= Math.ceil(FLOAT_IMAGE_LIMIT / 3) * 4 + 32 && /^data:image\/(png|webp);base64,/i.test(a.value))
         return a;
     if (a?.kind === 'emoji' && typeof a.value === 'string' && a.value.length <= 32 && /\p{Extended_Pictographic}/u.test(a.value))
         return a;
@@ -789,7 +789,7 @@ function draw() {
     const previousScroll = box.find('.wscz-content').scrollTop() ?? 0;
     const recommendationOpen = box.find('.wscz-story-details').prop('open') === true;
     const routingOpen = box.find('.wscz-routing-details').prop('open') === true;
-    box.html(`<header class="wscz-head"><h2>万事成真 <button type="button" class="wscz-version wscz-update ${latest && isNewer(latest.version, SCRIPT_VERSION) ? 'update-available' : ''}" title="检查更新">v${SCRIPT_VERSION} · 适配预设 v${PRESET_VERSION}${latest && isNewer(latest.version, SCRIPT_VERSION) ? ` · 更新 v${latest.version}（适配 ${latest.presetVersion}）` : ''}</button></h2><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
+    box.html(`<header class="wscz-head"><div><h2>万事成真 <button type="button" class="wscz-version wscz-update" title="检查更新">v${SCRIPT_VERSION}</button></h2>${latest && isNewer(latest.version, SCRIPT_VERSION) ? `<button type="button" class="wscz-version wscz-update update-available" style="margin-top:8px">可更新到 v${latest.version}</button>` : ''}</div><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
     <div class="wscz-content"><div class="wscz-message" role="status" aria-live="polite"></div><nav class="wscz-tabs"><button type="button" data-tab="wanshi" class="wscz-tab ${activeTab === 'wanshi' ? 'is-selected' : ''}">万事方案</button><button type="button" data-tab="mine" class="wscz-tab ${activeTab === 'mine' ? 'is-selected' : ''}">我的方案</button><button type="button" data-tab="advanced" class="wscz-tab ${activeTab === 'advanced' ? 'is-selected' : ''}">高级设置</button></nav><div class="wscz-main" ${activeTab !== 'wanshi' ? 'hidden' : ''}><div class="wscz-api">API：${$('<span>').text([source, model].filter(Boolean).join(' · ') || '未读取到模型信息').html()}</div>
     <section><h3>渠道和模型</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><div class="wscz-options wscz-subhead">${(availableModels(prompts).length ? availableModels(prompts) : ['3.1', '3.8', '4a', '4c', '4h', '4n', '4he']).map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
     <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
@@ -810,7 +810,7 @@ function draw() {
       <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
       <div class="wscz-plan-list">${savedPlans(name).map(plan => `<div class="wscz-plan"><button type="button" class="wscz-plan-apply" data-plan-id="${escapeText(plan.id)}">${escapeText(plan.name)}</button><button type="button" class="wscz-plan-apply wscz-plan-tick" data-plan-id="${escapeText(plan.id)}" title="应用方案" aria-label="应用方案">✅</button><button type="button" class="wscz-plan-save" data-plan-id="${escapeText(plan.id)}" title="覆盖方案" aria-label="覆盖方案">💾</button><button type="button" class="wscz-plan-delete" data-plan-id="${escapeText(plan.id)}" title="删除方案" aria-label="删除方案">🗑️</button></div>`).join('') || '<div class="wscz-empty">暂无方案</div>'}</div>
     </div><div class="wscz-advanced" ${activeTab !== 'advanced' ? 'hidden' : ''}><div class="wscz-entry-settings"><h3>万事入口</h3><div class="wscz-options"><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="floating" ${entryMode() === 'floating' ? 'checked' : ''}>🥤悬浮球</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="magic" ${entryMode() === 'magic' ? 'checked' : ''}>🪄魔法棒</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="quick_reply" ${entryMode() === 'quick_reply' ? 'checked' : ''}>快捷回复</label></div></div><div class="wscz-setting-help-row"><label class="wscz-setting"><input type="checkbox" class="wscz-extras-toggle" ${extrasEnabled() ? 'checked' : ''}><span>切换模型时同步开启推荐额外搭配条目</span></label><button type="button" class="wscz-help" aria-label="查看推荐搭配说明" data-help="勾选后，切换模型时也会开启万事屋推荐的剧情类条目，例如 4a／4c 推荐开启「禁止贬低他人来抬高u」，4n 推荐开启「情感浓度增强」「均匀速度」「别整天压抑啊4n」和「4a强力八股禁词」。不勾选时只切换基础条目：4 系列使用 G4 最高原则和 G4 CoT，3.8／3.1 使用 G3 最高原则和 G3 CoT；开启 NSFW 时使用 NSFW CoT。取消勾选不会立即改变已开启的条目。">?</button></div><label class="wscz-setting"><input type="checkbox" class="wscz-foundation-toggle" ${foundationEnabled() ? 'checked' : ''}><span>切换到万事成真时自动切换推理格式</span></label></div></div>`);
-    box.find('.wscz-entry-settings').after(`<div class="wscz-entry-settings"><h3>悬浮球外观 <button type="button" class="wscz-help" data-help="图片请使用透明背景的 PNG 或 WebP，最大 256 KB。外观保存在当前浏览器，清除浏览器数据后需重新设置；上传新图片或选择 emoji 会替换原图片。">?</button></h3><div class="wscz-options"><button type="button" class="wscz-option wscz-float-emoji">选择 Emoji</button><button type="button" class="wscz-option wscz-float-image">上传图片（≤256 KB）</button><button type="button" class="wscz-option wscz-float-reset">恢复默认</button><input type="file" class="wscz-float-file" accept="image/png,image/webp" hidden></div></div>`);
+    box.find('.wscz-entry-settings').after(`<div class="wscz-entry-settings"><h3>悬浮球外观 <button type="button" class="wscz-help" data-help="图片请使用透明背景的 PNG 或 WebP，最大 1 MB。外观保存在当前浏览器，清除浏览器数据后需重新设置；上传新图片或选择 emoji 会替换原图片。">?</button></h3><div class="wscz-options"><button type="button" class="wscz-option wscz-float-emoji">选择 Emoji</button><button type="button" class="wscz-option wscz-float-image">上传图片（≤1 MB）</button><button type="button" class="wscz-option wscz-float-reset">恢复默认</button><input type="file" class="wscz-float-file" accept="image/png,image/webp" hidden></div></div>`);
     box.find('.wscz-content').scrollTop(previousScroll);
 }
 async function act(group, value, cancel = false) {
@@ -1145,7 +1145,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.30');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.31');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
@@ -1391,7 +1391,7 @@ function init() {
         if (!['image/png', 'image/webp'].includes(file.type))
             throw Error('请选择 PNG 或 WebP 图片');
         if (file.size > FLOAT_IMAGE_LIMIT)
-            throw Error('图片不能超过 256 KB');
+            throw Error('图片不能超过 1 MB');
         const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onerror = () => reject(Error('无法读取图片')); reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(Error('无法读取图片')); reader.readAsDataURL(file); });
         await new Promise((resolve, reject) => { const img = new Image(); img.onload = () => img.naturalWidth <= 4096 && img.naturalHeight <= 4096 ? resolve() : reject(Error('图片尺寸不能超过 4096 × 4096')); img.onerror = () => reject(Error('图片无法打开')); img.src = data; });
         try {
