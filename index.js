@@ -703,6 +703,14 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
     return [...edits].filter(([, enabled]) => enabled).map(([id]) => id);
 }
 
+;// ./src/万事成真配置助手/grouping.ts
+/** The saved preset metadata can remain after the extension is uninstalled. */
+function groupingIsActive(hasContainer, setting, hasGroupControls) {
+    if (typeof setting === 'boolean')
+        return setting;
+    return hasContainer || hasGroupControls;
+}
+
 ;// ./src/万事成真配置助手/index.ts
 
 
@@ -710,8 +718,9 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 
+
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.33', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.34', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -746,6 +755,7 @@ catch {
 function savedPlans(name) { const all = getVariables({ type: 'script' }); return Array.isArray(all.wanshiPlans?.[name]) ? all.wanshiPlans[name] : []; }
 function storePlans(name, plans) { const all = getVariables({ type: 'script' }); all.wanshiPlans = { ...(all.wanshiPlans ?? {}), [name]: plans }; replaceVariables(all, { type: 'script' }); }
 function currentMeta(preset) { return SillyTavern.chatCompletionSettings?.extensions?.baibaiToolkit?.presetPromptGroups ?? preset.extensions?.baibaiToolkit?.presetPromptGroups; }
+function baiGroupingActive() { const doc = window.parent.document; const setting = doc.getElementById('bai_bai_toolkit_preset_grouping_enabled'); return groupingIsActive(!!doc.getElementById('bai_bai_toolkit_container'), setting ? setting.checked : undefined, !!doc.querySelector('#completion_prompt_manager_list .bai-bai-preset-group')); }
 function escapeText(value) { return $('<span>').text(value).html(); }
 function stateFor(name) { const all = getVariables({ type: 'script' }); return (all.wanshiStates?.[name] ?? {}); }
 function saveState(name, state) { const all = getVariables({ type: 'script' }); all.wanshiStates = { ...(all.wanshiStates ?? {}), [name]: state }; replaceVariables(all, { type: 'script' }); }
@@ -762,7 +772,7 @@ function draw() {
     const bilingual = isOn(prompts, catalog.dialogue[0].id), cantonese = isOn(prompts, catalog.dialogue[1].id);
     const light = isOn(prompts, catalog.story[0].id), heavy = state.heavy ?? isOn(prompts, catalog.story[1].id);
     const effective = prompts.map(p => ({ ...p }));
-    const groupMeta = currentMeta(getPreset('in_use'));
+    const groupMeta = baiGroupingActive() ? currentMeta(getPreset('in_use')) : undefined;
     const offGroups = new Set((groupMeta?.groups ?? []).filter((g) => g.enabled === false).map((g) => g.id));
     for (const p of effective)
         if (offGroups.has(groupMeta?.prompts?.[p.id]?.groupId))
@@ -821,7 +831,7 @@ async function act(group, value, cancel = false) {
     busy = true;
     try {
         const name = getLoadedPresetName(), state = stateFor(name), current = getPreset('in_use');
-        const groupMeta = current.extensions?.baibaiToolkit?.presetPromptGroups;
+        const groupMeta = baiGroupingActive() ? currentMeta(current) : undefined;
         const nsfwId = catalog.nsfw.find(x => x.name.includes('开nsfw思考'))?.id;
         const nsfwGroup = nsfwId && groupMeta?.prompts?.[nsfwId]?.groupId;
         const nsfwGroupOff = nsfwGroup && groupMeta?.groups?.some((g) => g.id === nsfwGroup && g.enabled === false);
@@ -868,7 +878,7 @@ async function act(group, value, cancel = false) {
                 return applyRecommendation(p, value, state.model ?? '', action.nsfw);
             let protectIce;
             if (value === 'deep' || value === 'beijing_light') {
-                const meta = currentMeta(current);
+                const meta = baiGroupingActive() ? currentMeta(current) : undefined;
                 const disabled = new Set((meta?.groups ?? []).filter((g) => g.enabled === false).map((g) => g.id));
                 const effective = p.map(prompt => ({ ...prompt, enabled: prompt.enabled && !disabled.has(meta?.prompts?.[prompt.id]?.groupId) }));
                 protectIce = recommendationMatches(effective, value === 'deep' ? 'beijing_light' : 'deep', state.model ?? '', action.nsfw);
@@ -884,7 +894,7 @@ async function act(group, value, cancel = false) {
                 needed.push(catalog.story[1].id);
         }
         const metadata = (SillyTavern.chatCompletionSettings?.extensions?.baibaiToolkit?.presetPromptGroups ?? current.extensions?.baibaiToolkit?.presetPromptGroups);
-        const groupIds = groupsToOpen(metadata, needed);
+        const groupIds = groupsToOpen(baiGroupingActive() ? metadata : undefined, needed);
         const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
         for (const id of groupIds)
             if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
@@ -993,7 +1003,8 @@ async function applySavedPlan(id) {
         const current = getPreset('in_use'), meta = currentMeta(current), changes = prepareRestore(current.prompts, meta, plan.snapshot);
         const missingGroups = Object.keys(plan.snapshot.groups).length - Object.keys(changes.groups).length;
         const findGroup = (id) => $('#completion_prompt_manager_list .bai-bai-preset-group').filter(function () { return String($(this).attr('data-preset-group-id')) === id; });
-        const changesNeeded = Object.entries(changes.groups).filter(([id, on]) => { const group = meta?.groups?.find((g) => String(g.id) === id); return (group?.enabled !== false) !== on; });
+        const pendingGroups = Object.entries(changes.groups).filter(([id, on]) => { const group = meta?.groups?.find((g) => String(g.id) === id); return (group?.enabled !== false) !== on; });
+        const groupingActive = baiGroupingActive(), changesNeeded = groupingActive ? pendingGroups : [];
         for (const [id] of changesNeeded)
             if (!findGroup(id).find('.bai-bai-preset-group-enable-toggle').length)
                 throw Error('无法同步柏宝箱分组，请打开酒馆预设面板后重试');
@@ -1019,6 +1030,8 @@ async function applySavedPlan(id) {
         toastr.success(`已应用：${plan.name}`, '万事成真');
         if (missingGroups)
             toastr.warning(`${missingGroups} 个已删除的柏宝箱分组无法恢复，请检查条目。`, '万事成真');
+        if (!groupingActive && pendingGroups.length)
+            toastr.warning('柏宝箱分组功能未运行，已恢复条目开关，分组状态未更改。', '万事成真');
     }
     catch (e) {
         const message = e instanceof Error ? e.message : '应用失败';
@@ -1147,7 +1160,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.33');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.34');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
