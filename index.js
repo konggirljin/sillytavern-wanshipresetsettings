@@ -172,10 +172,10 @@ function applyAction(prompts, action) {
             throw Error(`当前预设不支持 ${model} 模型`);
         group('g3principle', g3);
         group('g4principle', g3 ? false : 'default');
-        if (model === '4n') {
+        if (['4c', '4n'].includes(model)) {
             const love = catalog.g4principle.find(e => e.id === '748ae7e1-ae09-4602-92a9-617e0e2dbe8e'), cling = catalog.g4principle.find(e => e.id === '6c30626e-cee9-4cd0-8140-8c595064a73e');
             if (!love || !cling)
-                throw Error('4n 最高原则未配置');
+                throw Error('最高原则未配置');
             set(love, true);
             set(cling, false);
         }
@@ -311,12 +311,12 @@ function resetMatches(prompts, value, model = '', puppy = false) {
     const principles = catalog[g3 ? 'g3principle' : 'g4principle'];
     if (!active.filter(e => e.default && (!e.optional || prompts.some(p => p.id === e.id))).every(on))
         return false;
-    if (!principles.filter(e => (g3 || e.default) && !(model === '4n' && e.id === '6c30626e-cee9-4cd0-8140-8c595064a73e') && (!e.optional || prompts.some(p => p.id === e.id))).every(on))
+    if (!principles.filter(e => (g3 || e.default) && !(['4c', '4n'].includes(model) && e.id === '6c30626e-cee9-4cd0-8140-8c595064a73e') && (!e.optional || prompts.some(p => p.id === e.id))).every(on))
         return false;
     const caveman = get('g4principle', '4n-caveman');
     if (prompts.some(p => p.id === caveman.id) && on(caveman) !== (model === '4n' && !puppy))
         return false;
-    if (value === 'reset4' && model === '4n' && (!on(catalog.g4principle.find(e => e.id === '748ae7e1-ae09-4602-92a9-617e0e2dbe8e')) || on(catalog.g4principle.find(e => e.id === '6c30626e-cee9-4cd0-8140-8c595064a73e'))))
+    if (value === 'reset4' && ['4c', '4n'].includes(model) && (!on(catalog.g4principle.find(e => e.id === '748ae7e1-ae09-4602-92a9-617e0e2dbe8e')) || on(catalog.g4principle.find(e => e.id === '6c30626e-cee9-4cd0-8140-8c595064a73e'))))
         return false;
     if ([...catalog[g3 ? 'g4cot' : 'g3cot'], ...catalog[g3 ? 'g4principle' : 'g3principle'], ...catalog.nsfw, ...catalog.othercot].some(on))
         return false;
@@ -711,7 +711,7 @@ function cancelRecommendation(prompts, key, model, nsfw, protectIce) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.32', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.33', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -1147,7 +1147,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.32');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.33');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
