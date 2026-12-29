@@ -714,6 +714,48 @@ function groupingIsActive(hasContainer, setting, hasGroupControls) {
     return hasContainer || hasGroupControls;
 }
 
+;// ./src/万事成真配置助手/nsfw-options.ts
+const PLOT_OPTIONS = ['34a4c18b-202f-482a-af5c-f3e7f479f0ee', '6f215f9b-fee2-4020-83a3-a8095ff31a6a'];
+const NSFW_OPTION = 'a745ef86-b650-495a-bb1d-883eee5aa943';
+function capturePlotOptions(prompts) {
+    const result = {};
+    for (const id of PLOT_OPTIONS) {
+        const p = prompts.find(x => x.id === id);
+        if (p)
+            result[id] = !!p.enabled;
+    }
+    return result;
+}
+function switchPlotOptions(prompts, mode, snapshot) {
+    const erotic = prompts.find(p => p.id === NSFW_OPTION);
+    if (mode === 'nsfw' && !erotic)
+        throw Error('缺少条目：瑟瑟选项 @喵喵电波');
+    if (mode === 'nsfw') {
+        for (const id of PLOT_OPTIONS) {
+            const p = prompts.find(x => x.id === id);
+            if (p)
+                p.enabled = false;
+        }
+        erotic.enabled = true;
+        return [NSFW_OPTION];
+    }
+    if (erotic)
+        erotic.enabled = false;
+    // A manual choice made while NSFW was active takes priority over the snapshot.
+    if (PLOT_OPTIONS.some(id => prompts.find(p => p.id === id)?.enabled))
+        return [];
+    const opened = [];
+    for (const id of PLOT_OPTIONS) {
+        const p = prompts.find(x => x.id === id);
+        if (p && typeof snapshot?.[id] === 'boolean') {
+            p.enabled = snapshot[id];
+            if (p.enabled)
+                opened.push(id);
+        }
+    }
+    return opened;
+}
+
 ;// ./src/万事成真配置助手/index.ts
 
 
@@ -722,8 +764,9 @@ function groupingIsActive(hasContainer, setting, hasGroupControls) {
 
 
 
+
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.35', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.36', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -807,7 +850,7 @@ function draw() {
     box.html(`<header class="wscz-head"><div><h2>万事成真 <button type="button" class="wscz-version wscz-update" title="检查更新">v${SCRIPT_VERSION}</button></h2>${latest && isNewer(latest.version, SCRIPT_VERSION) ? `<button type="button" class="wscz-version wscz-update update-available" style="margin-top:8px">可更新到 v${latest.version}</button>` : ''}</div><button type="button" class="wscz-close" aria-label="关闭">×</button></header>
     <div class="wscz-content"><div class="wscz-message" role="status" aria-live="polite"></div><nav class="wscz-tabs"><button type="button" data-tab="wanshi" class="wscz-tab ${activeTab === 'wanshi' ? 'is-selected' : ''}">万事方案</button><button type="button" data-tab="mine" class="wscz-tab ${activeTab === 'mine' ? 'is-selected' : ''}">我的方案</button><button type="button" data-tab="advanced" class="wscz-tab ${activeTab === 'advanced' ? 'is-selected' : ''}">高级设置</button></nav><div class="wscz-main" ${activeTab !== 'wanshi' ? 'hidden' : ''}><div class="wscz-api">API：${$('<span>').text([source, model].filter(Boolean).join(' · ') || '未读取到模型信息').html()}</div>
     <section><h3>渠道和模型</h3><div class="wscz-options">${btn('channel', 'pg', 'PG', state.channel === 'pg')}${btn('channel', 'vertex', 'Vertex', state.channel === 'vertex')}</div><div class="wscz-options wscz-subhead">${(availableModels(prompts).length ? availableModels(prompts) : ['3.1', '3.8', '4a', '4c', '4h', '4n', '4he']).map(m => btn('model', m, m, state.model === m)).join('')}</div></section>
-    <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后关闭 G3、G4 与其他 CoT，改用 NSFW CoT。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
+    <section><h3>NSFW <button class="wscz-help" type="button" data-help="开启后改用 NSFW CoT 和瑟瑟选项；返回推剧情时恢复之前的普通选项。">?</button></h3><div class="wscz-options">${btn('nsfw', 'on', '开', state.nsfw === true)}${btn('nsfw', 'off', '关', state.nsfw === false)}</div></section>
     <section><h3>语言</h3><div class="wscz-options">${btn('language', 'simplified', '简中', baseSimple && !baseTraditional)}${btn('language', 'traditional', '繁中', baseTraditional && !baseSimple)}${btn('dialogue', 'bilingual', '双语', bilingual && !cantonese)}${btn('dialogue', 'cantonese', '粤语', cantonese)}</div></section>
     <section><h3>特殊需求</h3><div class="wscz-rec-list">${[['summary', '我要大总结', '大总结专用，关其他'], ['entity', '召唤本体聊天', '召唤模型本體专用，关其他'], ['persona', '帮你写 user 人设', '写user设定专用，关其他']].map(([key, label, entry]) => `<div class="wscz-rec-item">${btn('special', key, label, isOn(effective, { 'summary': '71b4f0a9-b973-4cc7-bf3d-95b35de041c9', 'entity': '9d6290dd-3ef3-4def-b4cc-aaf759d5ffef', 'persona': 'af5e6a54-2794-4806-9a55-19ae47ea480e' }[key]))}<button type="button" class="wscz-help" data-help="关闭其他 CoT，开启其他思考前后标记、其他思考打开和「${entry}」。">?</button></div>`).join('')}<div class="wscz-rec-item">${btn('special', 'reset', '回到推剧情默认配置', !!selectedModel && resetMatches(effective, selectedModel.startsWith('3.') ? 'reset3' : ['4h', '4he'].includes(selectedModel) ? 'reset4h' : 'reset4', selectedModel, puppyActive()))}<button type="button" class="wscz-help" data-help="根据已选择的模型，退出特殊思考与 NSFW，恢复对应的最高原则和默认剧情 CoT。">?</button></div></div></section>
     <section><details class="wscz-routing-details" ${routingOpen ? 'open' : ''}><summary>路由了，怎么办？道歉了，怎么办？</summary><div class="wscz-route"><div class="wscz-route-notes">前设1：下载防路由脚本，多试不同脚本，尝试假流式模型和工具调用<br>前设2：不是用贩子</div><div class="wscz-route-flow"><a class="wscz-option wscz-route-link" href="https://discord.com/channels/1134557553011998840/1570292892340322344" target="_blank" rel="noopener noreferrer">0. 下脚本了吗？</a><div class="wscz-route-next"><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="zero">1. 零破甲方案</button><button class="wscz-help" type="button" data-help="开启码头薯条随机头部，关闭其他随机头部与顶部；尾部只开启短尾部；4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="7k">2. 塞7k垃圾小说</button><button class="wscz-help" type="button" data-help="开启 7k 字小说顶部，关闭其他顶部；尾部只开启短尾部；4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="10k">3. 塞10k小说</button><button class="wscz-help" type="button" data-help="同时开启 3k 字和 7k 字小说顶部，关闭其他顶部；尾部只开启短尾部；4n 和 PG 3.1 使用各自的专用尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>2 和 3 也不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="vichaps">4. 用 Vichaps 传说破甲词</button><button class="wscz-help" type="button" data-help="开启 Vichaps 传说破甲（无角色扮演），关闭其他顶部；4n 用专用尾部、其他 Vertex 用短尾部；PG 3.1 用专用尾部，其他 PG 模型用防路由尾部。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>还是不行？</small><span>↓</span></div><div class="wscz-route-item"><button type="button" class="wscz-option wscz-route-button" data-group="routing" data-value="togg">5. 用 Togg 破甲词</button><button class="wscz-help" type="button" data-help="开启当前 4a／4c／4h 对应的 Togg 破甲，关闭其他顶部；Vertex 用短尾部，PG 用防路由尾部。3.1／3.8／4n 没有对应条目。" aria-label="查看方案说明">?</button></div><div class="wscz-route-next"><small>都不行？</small><span>↓</span></div><button type="button" class="wscz-option wscz-incense">🙏 朝谷歌总部上香</button></div></div></details></section>
@@ -853,6 +896,9 @@ async function act(group, value, cancel = false) {
             }
         }
         const action = { kind: group, value, model: state.model, channel: state.channel, nsfw: state.nsfw ?? inferredNsfw, extras: extrasEnabled(), puppy: puppyActive(), warnings: [] };
+        const wasNsfw = !!action.nsfw;
+        const optionMode = group === 'nsfw' ? (value === 'on' ? 'nsfw' : (wasNsfw || state.preNsfwOptions ? 'restore' : null)) : (group === 'special' && value.startsWith('reset') && (wasNsfw || state.preNsfwOptions) ? 'restore' : (['model', 'auto'].includes(group) && wasNsfw ? 'nsfw' : null));
+        const savedOptions = optionMode === 'nsfw' && !wasNsfw ? capturePlotOptions(current.prompts) : state.preNsfwOptions;
         if (group === 'special' && value.startsWith('reset') && value !== 'reset') {
             const info = apiInfo();
             action.model = detectApi(info.source, info.model)?.model ?? state.model;
@@ -875,8 +921,10 @@ async function act(group, value, cancel = false) {
             throw Error('重量方案需要先选择 G4 模型并关闭 NSFW');
         const preview = current.prompts.map(p => ({ ...p }));
         const applyCurrent = (p) => {
-            if (group !== 'recommendation')
-                return applyAction(p, action);
+            if (group !== 'recommendation') {
+                const ids = applyAction(p, action);
+                return optionMode ? [...new Set([...ids, ...switchPlotOptions(p, optionMode, savedOptions)])] : ids;
+            }
             if (!cancel)
                 return applyRecommendation(p, value, state.model ?? '', action.nsfw);
             let protectIce;
@@ -951,6 +999,10 @@ async function act(group, value, cancel = false) {
             state.heavy = previousHeavy;
         if (group === 'auto' && state.nsfw === undefined)
             state.nsfw = action.nsfw;
+        if (optionMode === 'nsfw' && !wasNsfw)
+            state.preNsfwOptions = savedOptions;
+        if (optionMode === 'restore')
+            delete state.preNsfwOptions;
         saveState(name, state);
         draw();
         $(`#${rootId} .wscz-message`).text(cancel ? '已取消' : '已应用');
@@ -1163,7 +1215,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.35');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.36');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
