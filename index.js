@@ -756,6 +756,35 @@ function switchPlotOptions(prompts, mode, snapshot) {
     return opened;
 }
 
+;// ./src/万事成真配置助手/export-current.ts
+function find(trees, id) {
+    if (!Array.isArray(trees))
+        return [];
+    const found = [];
+    const visit = (nodes) => { for (const node of nodes) {
+        if (!node || typeof node !== 'object')
+            continue;
+        if (node.type === 'script' && node.id === id)
+            found.push(node);
+        if (node.type === 'folder' && Array.isArray(node.scripts))
+            visit(node.scripts);
+    } };
+    visit(trees);
+    return found;
+}
+/** Update code only in the export copy; never copy live variables or insert scripts. */
+function syncPresetScriptForExport(preset, liveTrees, id) {
+    if (!id || !preset || typeof preset !== 'object')
+        return false;
+    const current = find(liveTrees, id), exported = find(preset?.extensions?.tavern_helper?.scripts, id);
+    if (current.length !== 1 || exported.length !== 1 || typeof current[0].content !== 'string' || !current[0].content)
+        return false;
+    if (exported[0].content === current[0].content)
+        return false;
+    exported[0].content = current[0].content;
+    return true;
+}
+
 ;// ./src/万事成真配置助手/index.ts
 
 
@@ -765,8 +794,9 @@ function switchPlotOptions(prompts, mode, snapshot) {
 
 
 
+
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.36', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.37', PRESET_VERSION = '1.81-2.0';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -777,6 +807,7 @@ let activeTab = 'wanshi';
 function foundationEnabled() { return getVariables({ type: 'script' }).foundationAuto !== false; }
 function entryMode() { const vars = getVariables({ type: 'script' }); return ['floating', 'magic', 'quick_reply'].includes(vars.entryMode) ? vars.entryMode : vars.floatingDisabled === true ? 'magic' : 'floating'; }
 function extrasEnabled() { return getVariables({ type: 'script' }).modelExtras !== false; }
+function autoUpdateEnabled() { return getVariables({ type: 'script' }).autoUpdate === true; }
 const FLOAT_APPEARANCE_KEY = 'wanshi.float.appearance.v1', FLOAT_IMAGE_LIMIT = 1024 * 1024;
 function readFloatAppearance() { try {
     const a = JSON.parse(window.parent.localStorage.getItem(FLOAT_APPEARANCE_KEY) || 'null');
@@ -868,7 +899,7 @@ function draw() {
       <div class="wscz-add-row"><button type="button" class="wscz-add">＋ 新增方案</button><button class="wscz-help" type="button" data-help="记录当前预设的条目开关和柏宝箱分组供电。应用时恢复这些状态，不改变分组结构。">?</button><button type="button" class="wscz-export" title="导出所有方案" aria-label="导出所有方案">📤</button><button type="button" class="wscz-import" title="导入方案" aria-label="导入方案">📥</button><input type="file" class="wscz-file" accept="application/json,.json" hidden></div>
       <div class="wscz-plan-list">${savedPlans(name).map(plan => `<div class="wscz-plan"><button type="button" class="wscz-plan-apply" data-plan-id="${escapeText(plan.id)}">${escapeText(plan.name)}</button><button type="button" class="wscz-plan-apply wscz-plan-tick" data-plan-id="${escapeText(plan.id)}" title="应用方案" aria-label="应用方案">✅</button><button type="button" class="wscz-plan-save" data-plan-id="${escapeText(plan.id)}" title="覆盖方案" aria-label="覆盖方案">💾</button><button type="button" class="wscz-plan-delete" data-plan-id="${escapeText(plan.id)}" title="删除方案" aria-label="删除方案">🗑️</button></div>`).join('') || '<div class="wscz-empty">暂无方案</div>'}</div>
     </div><div class="wscz-advanced" ${activeTab !== 'advanced' ? 'hidden' : ''}><div class="wscz-entry-settings"><h3>万事入口</h3><div class="wscz-options"><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="floating" ${entryMode() === 'floating' ? 'checked' : ''}>🥤悬浮球</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="magic" ${entryMode() === 'magic' ? 'checked' : ''}>🪄魔法棒</label><label class="wscz-entry-choice"><input type="radio" name="wscz-entry-mode" value="quick_reply" ${entryMode() === 'quick_reply' ? 'checked' : ''}>快捷回复</label></div></div><div class="wscz-setting-help-row"><label class="wscz-setting"><input type="checkbox" class="wscz-extras-toggle" ${extrasEnabled() ? 'checked' : ''}><span>切换模型时同步开启推荐额外搭配条目</span></label><button type="button" class="wscz-help" aria-label="查看推荐搭配说明" data-help="勾选后，切换模型时也会开启万事屋推荐的剧情类条目，例如 4a／4c 推荐开启「禁止贬低他人来抬高u」，4n 推荐开启「情感浓度增强」「均匀速度」「别整天压抑啊4n」和「4a强力八股禁词」。不勾选时只切换基础条目：4 系列使用 G4 最高原则和 G4 CoT，3.8／3.1 使用 G3 最高原则和 G3 CoT；开启 NSFW 时使用 NSFW CoT。取消勾选不会立即改变已开启的条目。">?</button></div><label class="wscz-setting"><input type="checkbox" class="wscz-foundation-toggle" ${foundationEnabled() ? 'checked' : ''}><span>切换到万事成真时自动切换推理格式</span></label></div></div>`);
-    box.find('.wscz-entry-settings').after(`<div class="wscz-entry-settings"><h3>悬浮球外观 <button type="button" class="wscz-help" data-help="图片请使用透明背景的 PNG 或 WebP，最大 1 MB。外观保存在当前浏览器，清除浏览器数据后需重新设置；上传新图片或选择 emoji 会替换原图片。">?</button></h3><div class="wscz-options"><button type="button" class="wscz-option wscz-float-emoji">选择 Emoji</button><button type="button" class="wscz-option wscz-float-image">上传图片（≤1 MB）</button><button type="button" class="wscz-option wscz-float-reset">恢复默认</button><input type="file" class="wscz-float-file" accept="image/png,image/webp" hidden></div></div>`);
+    box.find('.wscz-entry-settings').after(`<div class="wscz-entry-settings"><h3>悬浮球外观 <button type="button" class="wscz-help" data-help="图片请使用透明背景的 PNG 或 WebP，最大 1 MB。外观保存在当前浏览器，清除浏览器数据后需重新设置；上传新图片或选择 emoji 会替换原图片。">?</button></h3><div class="wscz-options"><button type="button" class="wscz-option wscz-float-emoji">选择 Emoji</button><button type="button" class="wscz-option wscz-float-image">上传图片（≤1 MB）</button><button type="button" class="wscz-option wscz-float-reset">恢复默认</button><input type="file" class="wscz-float-file" accept="image/png,image/webp" hidden></div></div><div class="wscz-setting-help-row"><label class="wscz-setting"><input type="checkbox" class="wscz-auto-update-toggle" ${autoUpdateEnabled() ? 'checked' : ''}><span>自动更新脚本</span></label><button type="button" class="wscz-help" aria-label="自动更新说明" data-help="开启后使用万事成真时自动检查并安装新版脚本，无需再次确认；可随时关闭。只更新助手脚本，不更新预设。">?</button></div>`);
     box.find('.wscz-content').scrollTop(previousScroll);
 }
 async function act(group, value, cancel = false) {
@@ -1128,7 +1159,7 @@ async function checkUpdate(interactive) {
         return null;
     }
 }
-async function installUpdate(manifest) {
+async function installUpdate(manifest, canInstall = () => true) {
     const response = await fetch(`${RELEASE_BASE}releases/${manifest.version}.js`, { cache: 'no-store' });
     if (!response.ok)
         throw Error('下载失败');
@@ -1138,6 +1169,8 @@ async function installUpdate(manifest) {
     const hash = await sha256Hex(content);
     if (hash !== manifest.sha256)
         throw Error('更新校验失败，请稍后重试');
+    if (!canInstall())
+        return;
     const id = getScriptId(), types = ['global', 'preset', 'character'];
     const find = (nodes) => nodes.reduce((n, node) => n + (node.type === 'folder' ? find(node.scripts) : node.id === id ? 1 : 0), 0);
     const matches = [];
@@ -1156,8 +1189,10 @@ async function installUpdate(manifest) {
     }
     if (matches.length !== 1)
         throw Error('无法唯一定位脚本，未更新');
+    if (!canInstall())
+        return;
     updateScriptTreesWith(trees => replaceScriptContent(trees, id, content), { type: matches[0] });
-    toastr.success('脚本更新已提交，方案数据保留', '万事成真');
+    toastr.success(`脚本已更新至 v${manifest.version}（适配预设 ${manifest.presetVersion}），方案数据保留`, '万事成真');
 }
 function isWanshiPreset() {
     try {
@@ -1215,7 +1250,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.36');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.37');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
@@ -1304,12 +1339,33 @@ function init() {
             activeUpdatePreset = name;
             const generation = ++updateGeneration;
             const version = await checkUpdate(false);
-            if (version && generation === updateGeneration && getLoadedPresetName() === name && isWanshiPreset() && isNewer(version.version, SCRIPT_VERSION))
-                toastr.info(`脚本有新版本 v${version.version}（适配预设 ${version.presetVersion}），打开万事成真并点击版本号即可选择更新。`, '万事成真');
+            if (version && generation === updateGeneration && getLoadedPresetName() === name && isWanshiPreset() && isNewer(version.version, SCRIPT_VERSION)) {
+                if (autoUpdateEnabled())
+                    try {
+                        await installUpdate(version, () => generation === updateGeneration && getLoadedPresetName() === name && isWanshiPreset() && autoUpdateEnabled());
+                    }
+                    catch (e) {
+                        console.warn('[万事成真] 自动更新失败', e);
+                        toastr.warning('自动更新失败，可点击版本号重试。', '万事成真');
+                    }
+                else
+                    toastr.info(`脚本有新版本 v${version.version}（适配预设 ${version.presetVersion}），打开万事成真并点击版本号即可选择更新。`, '万事成真');
+            }
         }, 500);
     };
     const updateListeners = [tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleUpdateNotice));
     scheduleUpdateNotice();
+    if (tavern_events.OAI_PRESET_EXPORT_READY) {
+        const exportListener = eventOn(tavern_events.OAI_PRESET_EXPORT_READY, (preset) => { try {
+            if (isWanshiPreset())
+                syncPresetScriptForExport(preset, getScriptTrees({ type: 'preset' }), getScriptId());
+        }
+        catch (e) {
+            console.warn('[万事成真] 导出时同步脚本失败', e);
+            toastr.warning('导出时未能同步当前脚本，请检查预设内脚本版本。', '万事成真');
+        } });
+        $(window).on('pagehide', () => exportListener.stop());
+    }
     $(window).on('pagehide', () => { if (updateTimer)
         clearTimeout(updateTimer); updateGeneration++; updateListeners.forEach(listener => listener.stop()); });
     const foundationListeners = [tavern_events.OAI_PRESET_CHANGED_AFTER, tavern_events.SETTINGS_LOADED_AFTER].map(event => eventOn(event, scheduleFoundation));
@@ -1522,6 +1578,10 @@ function init() {
         entryBusy = false;
     } });
     root.on('change', '.wscz-extras-toggle', function () { const vars = getVariables({ type: 'script' }); vars.modelExtras = !!$(this).prop('checked'); replaceVariables(vars, { type: 'script' }); rootMessage(vars.modelExtras ? '已开启推荐搭配' : '已关闭推荐搭配'); });
+    root.on('change', '.wscz-auto-update-toggle', function () { const vars = getVariables({ type: 'script' }); vars.autoUpdate = !!$(this).prop('checked'); replaceVariables(vars, { type: 'script' }); rootMessage(vars.autoUpdate ? '已开启自动更新' : '已关闭自动更新'); if (vars.autoUpdate) {
+        activeUpdatePreset = '';
+        scheduleUpdateNotice();
+    } });
     root.on('change', '.wscz-foundation-toggle', function () { const enabled = !!$(this).prop('checked'); const vars = getVariables({ type: 'script' }); vars.foundationAuto = enabled; replaceVariables(vars, { type: 'script' }); rootMessage(enabled ? '已开启自动切换' : '已关闭自动切换'); if (enabled)
         scheduleFoundation(); });
     root.on('click', '.wscz-update', () => { void checkUpdate(true); });
