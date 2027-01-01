@@ -91,7 +91,7 @@ function applyAction(prompts, action) {
                     edits.delete(id);
         }
     };
-    if (['channel', 'nsfw', 'routing', 'puppy'].includes(action.kind) && ['4c', '4h', '4n', '4he'].includes(action.model ?? ''))
+    if (['channel', 'nsfw', 'routing', 'puppy'].includes(action.kind) && ['4c', '4h', '4n', '4he'].includes(action.model ?? '') && prompts.some(p => p.id === get('story', '4h').id))
         set(get('story', '4h'), true);
     if (action.kind === 'initial') {
         const copy = prompts.map(p => ({ ...p })), channel = action.channel || 'pg', model = action.model || '4a';
@@ -179,7 +179,7 @@ function applyAction(prompts, action) {
         else if (model === '4n' && !(action.puppy))
             action.warnings?.push('当前预设缺少「Caveman原生思考」，4n 无法开启此条目。');
         const optimization = get('story', '4h'), hasOptimization = prompts.some(p => p.id === optimization.id);
-        if (['4c', '4h', '4n', '4he'].includes(model))
+        if (hasOptimization && ['4c', '4h', '4n', '4he'].includes(model))
             set(optimization, true);
         else if (hasOptimization)
             set(optimization, false);
@@ -314,7 +314,8 @@ function resetMatches(prompts, value, model = '', puppy = false) {
         return false;
     if ([...catalog[g3 ? 'g4cot' : 'g3cot'], ...catalog[g3 ? 'g4principle' : 'g3principle'], ...catalog.nsfw, ...catalog.othercot].some(on))
         return false;
-    return on(get('story', '4h')) === (['4c', '4h', '4n', '4he'].includes(model) || value === 'reset4h');
+    const optimization = get('story', '4h');
+    return !prompts.some(p => p.id === optimization.id) || on(optimization) === (['4c', '4h', '4n', '4he'].includes(model) || value === 'reset4h');
 }
 function groupsToOpen(meta, ids) {
     if (!meta || !Array.isArray(meta.groups) || !meta.prompts)
@@ -787,7 +788,7 @@ function syncPresetScriptForExport(preset, liveTrees, id) {
 
 
 const rootId = 'wscz-helper';
-const SCRIPT_VERSION = '0.5.38', PRESET_VERSION = '1.81-2.0';
+const SCRIPT_VERSION = '0.5.39', PRESET_VERSION = '1.81-2.2';
 const RELEASE_BASE = 'https://raw.githubusercontent.com/konggirljin/sillytavern-wanshipresetsettings/main/';
 let latest = null;
 let updateChecked = false;
@@ -1241,7 +1242,7 @@ function init() {
     } };
     entry.on('click', event => { event.stopPropagation(); $('body').trigger('click'); openPanel(); });
     $('#extensionsMenu').append(entry);
-    console.info('[万事成真诊断] 脚本已加载，版本 0.5.38');
+    console.info('[万事成真诊断] 脚本已加载，版本 0.5.39');
     let lastApiKey = '';
     const checkApi = async () => {
         try {
